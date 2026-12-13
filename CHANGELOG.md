@@ -2,6 +2,27 @@
 
 All notable changes to Marginalia. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-13
+
+Deployed: the site at https://marginalia-one-omega.vercel.app, the API on Vercel Functions, the corpus on Neon.
+
+### Changed
+
+- The API runs on Vercel Functions instead of a Hugging Face Space, which now needs a paid plan for Docker (decision 20). On Vercel it processes an upload inside its own request, keeps no timers, and caches the embedding model in `/tmp`.
+- Uploads are capped at 4 MB instead of 10 MB, because Vercel refuses larger request bodies. The browser and the API both say so, and the API builds its message from the setting.
+- The evaluation page shows the full run with Groq's gpt-oss-120b: citation support, correct refusals and false refusals, not only retrieval.
+- The privacy page names the hosts actually in use, and the server notice no longer promises a wait of up to a minute.
+
+### Added
+
+- `GET /v1/desk/client-ip`, for the owner: which `X-Forwarded-For` hop count picks the visitor, without showing any address.
+- A read-only database role for the weekly evaluation.
+- Dependabot ignore rules for `mmh3` 5.3 and later (decision 18) and for new majors of TypeScript and `@types/node`.
+
+### Fixed
+
+- The evaluation run retries a busy model instead of scoring the question, and uses one model for the whole run.
+
 ## [0.1.0] - 2026-12-13
 
 First complete build of the PRD. Not deployed yet.

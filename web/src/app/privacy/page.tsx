@@ -33,7 +33,7 @@ export default function PrivacyPage() {
       <h2>Sending a question to a person</h2>
       <p>
         If you ask for a person, your email address, the name and note you give, and the question with its passages
-        are emailed to the demo’s owner, who replies by email. The request is kept for 90 days, then deleted.
+        go to the demo’s owner, who replies by email. The request is kept for 90 days, then deleted.
       </p>
 
       <h2>Limits and logs</h2>
@@ -47,8 +47,7 @@ export default function PrivacyPage() {
       <ul>
         <li>Groq writes the answers, and Google Gemini stands in when Groq is down: they receive the question and
           the passages, not who asked.</li>
-        <li>Hugging Face hosts the server, Neon hosts the database, and Vercel serves these pages.</li>
-        <li>Upstash holds the rate-limit counters, and Resend delivers handoff emails.</li>
+        <li>Vercel runs the server and serves these pages, and Neon hosts the database.</li>
       </ul>
 
       <h2>What is not here</h2>

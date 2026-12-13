@@ -41,6 +41,27 @@ export async function waitForAnswer(answer: Locator): Promise<void> {
   await expect(answer.getByRole("button", { name: /^Source 1\b/ }).first()).toBeVisible();
 }
 
+/**
+ * Wait until the answer has finished arriving: no word still being revealed and no note still
+ * fading in. Colours measured mid-fade read as low contrast, which is a timing artefact, not the page.
+ */
+export async function waitForSettled(page: Page, answer: Locator): Promise<void> {
+  await waitForAnswer(answer);
+  await expect
+    .poll(
+      async () => {
+        const before = await answer.innerText();
+        await page.waitForTimeout(400);
+        const idle = await page.evaluate(() =>
+          document.getAnimations().every((animation) => animation.playState !== "running"),
+        );
+        return idle && before === (await answer.innerText());
+      },
+      { timeout: 20_000 },
+    )
+    .toBe(true);
+}
+
 function pdfString(text: string): string {
   return text.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
 }

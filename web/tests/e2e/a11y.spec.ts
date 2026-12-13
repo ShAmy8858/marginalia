@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 
-import { ANSWERABLE, ask, expect, test, waitForAnswer } from "./helpers";
+import { ANSWERABLE, ask, expect, test, waitForSettled } from "./helpers";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -15,7 +15,7 @@ for (const path of ["/", "/file", "/evaluation", "/privacy"]) {
 test("an answer and its open source have no detectable accessibility violations", async ({ page }) => {
   await page.goto("/");
   const answer = await ask(page, ANSWERABLE);
-  await waitForAnswer(answer);
+  await waitForSettled(page, answer);
   expect((await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations).toEqual([]);
 
   await answer.getByRole("button", { name: /^Source 1\b/ }).first().click();

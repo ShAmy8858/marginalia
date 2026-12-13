@@ -31,7 +31,7 @@ test("answers from an uploaded PDF and deletes it on request", async ({ page }) 
   await expect(page.getByRole("button", { name: "Upload PDF" })).toBeVisible();
 });
 
-test("refuses files over 10 MB and files that are not PDFs before sending them", async ({ page }) => {
+test("refuses files over 4 MB and files that are not PDFs before sending them", async ({ page }) => {
   let uploads = 0;
   page.on("request", (request) => {
     if (request.url().endsWith("/v1/sessions") && request.method() === "POST") uploads += 1;
@@ -39,8 +39,8 @@ test("refuses files over 10 MB and files that are not PDFs before sending them",
   await page.goto("/file");
   const input = page.locator('input[type="file"]');
 
-  await input.setInputFiles({ name: "big.pdf", mimeType: "application/pdf", buffer: Buffer.alloc(10.5 * 1024 * 1024) });
-  await expect(page.getByRole("main").getByRole("alert")).toContainText("The limit is 10 MB.");
+  await input.setInputFiles({ name: "big.pdf", mimeType: "application/pdf", buffer: Buffer.alloc(4.5 * 1024 * 1024) });
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("The limit is 4 MB.");
 
   await input.setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("hello") });
   await expect(page.getByRole("main").getByRole("alert")).toContainText("notes.txt is not a PDF.");

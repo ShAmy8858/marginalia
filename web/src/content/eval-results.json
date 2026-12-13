@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-12T22:20:07+00:00",
-  "mode": "retrieval",
-  "model": null,
+  "generatedAt": "2026-12-13T14:35:47+00:00",
+  "mode": "full",
+  "model": "openai/gpt-oss-120b",
   "embeddingModel": "BAAI/bge-small-en-v1.5",
   "supportMin": 0.5,
   "corpus": {
@@ -17,7 +17,15 @@
     "retrievalHitAt6": 0.9737,
     "gatePassedAnswerable": 1.0,
     "gateBlockedUnanswerable": 0.6667,
-    "correct": 0.9,
+    "correct": 0.92,
+    "correctRefusals": 1.0,
+    "falseRefusals": 0.0789,
+    "citationSupport": 0.975,
+    "citesExpectedPage": 0.9714,
+    "factFound": 0.9429,
+    "sentencesKept": 40,
+    "sentencesDropped": 6,
+    "medianLatencyMs": 1490,
     "threshold": 0.64
   },
   "sweep": [
@@ -260,16 +268,54 @@
       "bestSimilarity": 0.7578,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "You should give your manager at least twice as many days of advance notice as the total days you plan to be away, such as 6 business days notice for a 3‑day PTO request.",
+      "sentences": 1,
+      "supported": 1,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/people-group/time-off-and-absence/time-off-types/#pto-protocols-planning-and-coordination",
+          "headingPath": [
+            "Time Off Types",
+            "Flexible Paid Time Off (PTO)",
+            "PTO Protocols (Planning and Coordination)"
+          ]
+        },
+        {
+          "n": 2,
+          "url": "https://handbook.gitlab.com/handbook/people-group/time-off-and-absence/time-away-philosophy/#overview",
+          "headingPath": [
+            "Time Away Philosophy",
+            "Workday: Single Source of Truth for Absence",
+            "Overview"
+          ]
+        },
+        {
+          "n": 3,
+          "url": "https://handbook.gitlab.com/handbook/total-rewards/benefits/general-and-entity-benefits/canada-corp-benefits/#paid-time-off--vacation",
+          "headingPath": [
+            "GitLab Canada Corp",
+            "Time Away & Leave",
+            "Paid Time Off & Vacation"
+          ]
+        },
+        {
+          "n": 4,
+          "url": "https://handbook.gitlab.com/handbook/people-group/time-off-and-absence/time-away-philosophy/#timely--transparent-communication",
+          "headingPath": [
+            "Time Away Philosophy",
+            "Communicating (& Preparing for) Planned Time Away",
+            "Timely & Transparent Communication"
+          ]
+        }
+      ]
     },
     {
       "id": "pto-long",
@@ -278,16 +324,27 @@
       "bestSimilarity": 0.7119,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "Time off that exceeds 25 consecutive calendar days requires special permission from the employee’s manager, the People Business Partner, and the Absence Management Team at leaves@gitlab.com.",
+      "sentences": 1,
+      "supported": 1,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/people-group/time-off-and-absence/time-off-types/#overview",
+          "headingPath": [
+            "Time Off Types",
+            "Flexible Paid Time Off (PTO)",
+            "Overview"
+          ]
+        }
+      ]
     },
     {
       "id": "pto-edit",
@@ -296,16 +353,36 @@
       "bestSimilarity": 0.8617,
       "passedGate": true,
       "hitRank": 2,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "Team members can edit future‑dated time‑off entries and any entries made up to 30 days in the past.",
+      "sentences": 1,
+      "supported": 1,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/people-group/time-off-and-absence/time-away-philosophy/#editing-time-off-entries",
+          "headingPath": [
+            "Time Away Philosophy",
+            "Workday: Single Source of Truth for Absence",
+            "Editing Time Off Entries"
+          ]
+        },
+        {
+          "n": 2,
+          "url": "https://handbook.gitlab.com/handbook/people-group/time-off-and-absence/time-off-types/#how-to-enter-pto-in-workday",
+          "headingPath": [
+            "Time Off Types",
+            "Flexible Paid Time Off (PTO)",
+            "How to Enter PTO in Workday"
+          ]
+        }
+      ]
     },
     {
       "id": "parental-weeks",
@@ -314,16 +391,35 @@
       "bestSimilarity": 0.922,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "GitLab provides 16 weeks of paid Parental Leave for eligible team members.",
+      "sentences": 1,
+      "supported": 1,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/people-group/time-off-and-absence/leave-types/#eligibility-entitlement-and-planning-your-leave",
+          "headingPath": [
+            "Leave Types",
+            "GitLab Parental Leave",
+            "Eligibility, Entitlement and Planning Your Leave"
+          ]
+        },
+        {
+          "n": 2,
+          "url": "https://handbook.gitlab.com/handbook/people-group/time-off-and-absence/leave-types/#gitlab-parental-leave",
+          "headingPath": [
+            "Leave Types",
+            "GitLab Parental Leave"
+          ]
+        }
+      ]
     },
     {
       "id": "parental-split",
@@ -332,16 +428,45 @@
       "bestSimilarity": 0.7588,
       "passedGate": true,
       "hitRank": null,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
-      "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "answer": "The policy allows split or partial leave at the employer’s discretion, and it can be scheduled in up to three segments or split into blocks with manager approval.",
+      "sentences": 1,
+      "supported": 1,
+      "dropped": 1,
+      "citesExpectedPage": false,
+      "factFound": true,
       "correct": false,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/total-rewards/benefits/general-and-entity-benefits/remote-com/#luxembourg",
+          "headingPath": [
+            "Remote.com",
+            "Luxembourg 🇱🇺"
+          ]
+        },
+        {
+          "n": 2,
+          "url": "https://handbook.gitlab.com/handbook/total-rewards/benefits/general-and-entity-benefits/#parental-leave",
+          "headingPath": [
+            "General & Entity Specific Benefits & Information",
+            "Company Wide Benefits - Available to All Team Members",
+            "Family Benefits",
+            "Parental Leave"
+          ]
+        },
+        {
+          "n": 3,
+          "url": "https://handbook.gitlab.com/handbook/total-rewards/benefits/general-and-entity-benefits/gitlab-ireland-ltd/#parental-leave",
+          "headingPath": [
+            "GitLab Ireland Ltd",
+            "Growing Family Leaves",
+            "Parental Leave"
+          ]
+        }
+      ]
     },
     {
       "id": "parental-tell",
@@ -350,16 +475,36 @@
       "bestSimilarity": 0.7482,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "You can let your manager know as soon as you feel comfortable, but it’s recommended to share the news 2‑3 months before your leave starts to aid workload planning. If you need more time for notice, you should still inform your manager as early as possible and begin coverage planning when feasible.",
+      "sentences": 2,
+      "supported": 2,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": false,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/people-group/time-off-and-absence/leave-types/#how-to-initiate-your-leave",
+          "headingPath": [
+            "Leave Types",
+            "GitLab Parental Leave",
+            "How to Initiate Your Leave"
+          ]
+        },
+        {
+          "n": 2,
+          "url": "https://handbook.gitlab.com/handbook/total-rewards/benefits/parental-leave-toolkit/#pre-leave",
+          "headingPath": [
+            "Leave of Absence Toolkit for Team Members and Managers",
+            "Team Member Toolkit",
+            "Pre-Leave"
+          ]
+        }
+      ]
     },
     {
       "id": "us-leave-request",
@@ -368,16 +513,35 @@
       "bestSimilarity": 0.8068,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "Team members in the US request a leave of absence through Tilt, the third‑party administrator, by accessing the Tilt platform via their Okta account and submitting a request there. They can also contact Tilt directly for assistance by emailing LeaveSupport@ourtilt.com, using the online contact form, or texting (970) 449‑0178. If needed, they may schedule a live call with a Leave Specialist who will provide a scheduling link for a conversation.",
+      "sentences": 3,
+      "supported": 3,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/people-policies/leave-of-absence/us/#how-to-request-leave-effective-2026-02-02",
+          "headingPath": [
+            "United States Leave of Absence Policies",
+            "How to Request Leave (Effective 2026-02-02)"
+          ]
+        },
+        {
+          "n": 2,
+          "url": "https://handbook.gitlab.com/handbook/total-rewards/benefits/general-and-entity-benefits/#leave-of-absence-support-with-tilt---us--canada-only",
+          "headingPath": [
+            "General & Entity Specific Benefits & Information",
+            "Company Wide Benefits - Available to All Team Members",
+            "Leave of Absence Support with Tilt - :us: & :canada: only"
+          ]
+        }
+      ]
     },
     {
       "id": "fmla-intermittent",
@@ -386,16 +550,27 @@
       "bestSimilarity": 0.7698,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "FMLA leave can be taken in continuous segments or intermittently as certified by a physician.",
+      "sentences": 1,
+      "supported": 1,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/people-policies/leave-of-absence/us/#the-family-medical-leave-act-fmla",
+          "headingPath": [
+            "United States Leave of Absence Policies",
+            "Which leave is right for me?",
+            "The Family Medical Leave Act (FMLA)"
+          ]
+        }
+      ]
     },
     {
       "id": "life-insurance-default",
@@ -404,16 +579,28 @@
       "bestSimilarity": 0.8284,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "GitLab provides $20,000 in life insurance coverage for employees and direct contractors in locations where a local life insurance benefit is not available.",
+      "sentences": 1,
+      "supported": 1,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/total-rewards/benefits/general-and-entity-benefits/#life-insurance-coverage",
+          "headingPath": [
+            "General & Entity Specific Benefits & Information",
+            "Company Wide Benefits - Available to All Team Members",
+            "Financial Security & Professional Growth",
+            "Life Insurance Coverage"
+          ]
+        }
+      ]
     },
     {
       "id": "parentaly-sessions",
@@ -422,16 +609,37 @@
       "bestSimilarity": 0.7547,
       "passedGate": true,
       "hitRank": 2,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "Parentaly provides between three and nine one‑on‑one sessions with a dedicated Parentaly Expert as part of the parental leave support program.",
+      "sentences": 1,
+      "supported": 1,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": false,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/people-group/learning-and-development/growth-and-development/#parentaly",
+          "headingPath": [
+            "Growth and Development Fund",
+            "Types of Growth and Development reimbursements",
+            "Parentaly"
+          ]
+        },
+        {
+          "n": 2,
+          "url": "https://handbook.gitlab.com/handbook/total-rewards/benefits/general-and-entity-benefits/#parental-leave-support-parentaly",
+          "headingPath": [
+            "General & Entity Specific Benefits & Information",
+            "Company Wide Benefits - Available to All Team Members",
+            "Family Benefits",
+            "Parental Leave Support: Parentaly"
+          ]
+        }
+      ]
     },
     {
       "id": "mh-therapy",
@@ -440,16 +648,26 @@
       "bestSimilarity": 0.7621,
       "passedGate": true,
       "hitRank": 2,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "Modern Health provides six complimentary therapy sessions per year with licensed mental health professionals.",
+      "sentences": 1,
+      "supported": 1,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/total-rewards/benefits/modern-health/#key-features",
+          "headingPath": [
+            "Modern Health",
+            "Key Features"
+          ]
+        }
+      ]
     },
     {
       "id": "mh-children",
@@ -458,16 +676,26 @@
       "bestSimilarity": 0.665,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "Children are covered by Modern Health up to age 27.",
+      "sentences": 1,
+      "supported": 1,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/total-rewards/benefits/modern-health/#eligibility",
+          "headingPath": [
+            "Modern Health",
+            "Eligibility"
+          ]
+        }
+      ]
     },
     {
       "id": "uk-axa-family",
@@ -476,16 +704,27 @@
       "bestSimilarity": 0.8815,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "GitLab covers 66% of the costs for family members added to the AXA PPP medical insurance plan in the UK",
+      "sentences": 1,
+      "supported": 1,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/total-rewards/benefits/general-and-entity-benefits/ltd-benefits-uk/#axa-ppp-medical-insurance",
+          "headingPath": [
+            "GitLab LTD (UK) Benefits",
+            "Health & Wellbeing",
+            "AXA PPP Medical Insurance"
+          ]
+        }
+      ]
     },
     {
       "id": "uk-life",
@@ -494,16 +733,27 @@
       "bestSimilarity": 0.7499,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "UK team members receive automatic Group Life Insurance coverage equal to four times their base salary, with the policy’s non‑medical limit set at £1,800,000, which caps the automatic cover amount.",
+      "sentences": 1,
+      "supported": 1,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/total-rewards/benefits/general-and-entity-benefits/ltd-benefits-uk/#life-insurance",
+          "headingPath": [
+            "GitLab LTD (UK) Benefits",
+            "Financial Security",
+            "Life Insurance"
+          ]
+        }
+      ]
     },
     {
       "id": "us-parking",
@@ -512,16 +762,27 @@
       "bestSimilarity": 0.6949,
       "passedGate": true,
       "hitRank": 3,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
+      "answer": "US team members can set aside up to $350 per month for parking in 2027.",
+      "sentences": 1,
       "supported": 0,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/total-rewards/benefits/general-and-entity-benefits/inc-benefits-us/#commuter-benefits",
+          "headingPath": [
+            "GitLab Inc (US) Benefits",
+            "Additional Benefits & Resources",
+            "Commuter Benefits"
+          ]
+        }
+      ]
     },
     {
       "id": "interim-bonus",
@@ -530,16 +791,37 @@
       "bestSimilarity": 0.8588,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
-      "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "answer": "An interim role must last at least 30 days before an interim bonus can be considered.",
+      "sentences": 1,
+      "supported": 1,
+      "dropped": 1,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/total-rewards/incentives/#criteria-for-eligibility",
+          "headingPath": [
+            "Incentives at GitLab",
+            "Compensation for Acting and Interim Roles",
+            "Criteria for Eligibility"
+          ]
+        },
+        {
+          "n": 2,
+          "url": "https://handbook.gitlab.com/handbook/people-group/promotions-transfers/#ending-interim-period",
+          "headingPath": [
+            "Promotions and Transfers",
+            "Interim and Acting Roles",
+            "Interim",
+            "Ending Interim Period"
+          ]
+        }
+      ]
     },
     {
       "id": "comp-budget",
@@ -548,15 +830,16 @@
       "bestSimilarity": 0.8562,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
-      "reason": null,
+      "outcome": "refused",
+      "reason": "no_supported_sentences",
       "answer": null,
       "sentences": 0,
       "supported": 0,
-      "dropped": 0,
+      "dropped": 2,
       "citesExpectedPage": null,
       "factFound": null,
-      "correct": true,
+      "correct": false,
+      "model": "openai/gpt-oss-120b",
       "notes": []
     },
     {
@@ -566,16 +849,35 @@
       "bestSimilarity": 0.9259,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "You have a three‑month (90‑day) window after your termination to exercise any options that were vested when you left GitLab.",
+      "sentences": 1,
+      "supported": 1,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/total-rewards/stock-options/#about-your-ownership-in-gitlab",
+          "headingPath": [
+            "Equity Compensation",
+            "About Your Ownership in GitLab"
+          ]
+        },
+        {
+          "n": 2,
+          "url": "https://handbook.gitlab.com/handbook/total-rewards/stock-options/#exercise-window-after-termination",
+          "headingPath": [
+            "Equity Compensation",
+            "Questions about your stock plan or retail account",
+            "Exercise Window After Termination"
+          ]
+        }
+      ]
     },
     {
       "id": "expense-age",
@@ -584,16 +886,34 @@
       "bestSimilarity": 0.7208,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "Expense claims submitted within 90 days of the purchase date are eligible for reimbursement, while claims filed after 90 days will not be reimbursed unless a manager provides approval.",
+      "sentences": 1,
+      "supported": 1,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/finance/spending-company-money/#guidelines",
+          "headingPath": [
+            "Spending Company Money",
+            "Guidelines"
+          ]
+        },
+        {
+          "n": 2,
+          "url": "https://handbook.gitlab.com/handbook/finance/expenses/#3-general-guidelines",
+          "headingPath": [
+            "Global Travel and Expense Policy",
+            "3. General Guidelines"
+          ]
+        }
+      ]
     },
     {
       "id": "navan-meal",
@@ -602,16 +922,26 @@
       "bestSimilarity": 0.7969,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "Team meals purchased with the Navan card may cost up to $100 per person.",
+      "sentences": 1,
+      "supported": 1,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/finance/accounts-payable/corp-credit-cards/#3-permissible-items",
+          "headingPath": [
+            "Navan Purchasing Card",
+            "3. Permissible Items"
+          ]
+        }
+      ]
     },
     {
       "id": "navan-receipts",
@@ -620,16 +950,26 @@
       "bestSimilarity": 0.8685,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "Receipts must be uploaded into Navan within 30 days of the transaction date.",
+      "sentences": 1,
+      "supported": 1,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/finance/accounts-payable/corp-credit-cards/#2-general-guidelines",
+          "headingPath": [
+            "Navan Purchasing Card",
+            "2. General Guidelines"
+          ]
+        }
+      ]
     },
     {
       "id": "navan-gift",
@@ -638,16 +978,35 @@
       "bestSimilarity": 0.7324,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "The allowable cost for a gift for a significant life event is up to $125 USD per transaction, including shipping.",
+      "sentences": 1,
+      "supported": 1,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/finance/accounts-payable/corp-credit-cards/#3-permissible-items",
+          "headingPath": [
+            "Navan Purchasing Card",
+            "3. Permissible Items"
+          ]
+        },
+        {
+          "n": 2,
+          "url": "https://handbook.gitlab.com/handbook/finance/expenses/#team-member-significant-life-events-and-team-member-gifts",
+          "headingPath": [
+            "Global Travel and Expense Policy",
+            "Approved WFH Equipment List",
+            "Team Member Significant Life Events and Team Member Gifts"
+          ]
+        }
+      ]
     },
     {
       "id": "referral-window",
@@ -656,16 +1015,27 @@
       "bestSimilarity": 0.7348,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "A candidate is classified as your referral for six months from the date Talent Acquisition receives the referral.",
+      "sentences": 1,
+      "supported": 1,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/hiring/referral-process/#things-to-note",
+          "headingPath": [
+            "Referral Program and Process",
+            "How to Submit a Referral in Greenhouse",
+            "Things to Note"
+          ]
+        }
+      ]
     },
     {
       "id": "referral-general",
@@ -674,16 +1044,35 @@
       "bestSimilarity": 0.7632,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "General referrals are not accepted; a referral must be linked to a specific requisition, and if a specific job is not indicated you must follow up to determine the appropriate role rather than submit a generic referral.",
+      "sentences": 1,
+      "supported": 1,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/hiring/referral-process/#things-to-note",
+          "headingPath": [
+            "Referral Program and Process",
+            "How to Submit a Referral in Greenhouse",
+            "Things to Note"
+          ]
+        },
+        {
+          "n": 2,
+          "url": "https://handbook.gitlab.com/handbook/hiring/referral-operations/#transferring-referral-submissions-to-greenhouse",
+          "headingPath": [
+            "Referral Operations",
+            "Transferring Referral Submissions to Greenhouse"
+          ]
+        }
+      ]
     },
     {
       "id": "interview-decline",
@@ -692,16 +1081,26 @@
       "bestSimilarity": 0.8514,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "You should decline the interview invitation within 24‑48 hours of receiving it. If you must decline within 48 hours of the scheduled time, providing a replacement interviewer is preferred.",
+      "sentences": 2,
+      "supported": 2,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/hiring/interviewing/#how-to-decline-interviews",
+          "headingPath": [
+            "Interviewer Prep Requirements",
+            "How to decline interviews"
+          ]
+        }
+      ]
     },
     {
       "id": "interviewer-training",
@@ -710,16 +1109,34 @@
       "bestSimilarity": 0.7737,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "New interviewers are required to finish the Interviewer Training module in Level Up before joining an interview team. The training is listed as an internal‑only Interviewer Training Course among the Interviewer Prep Requirements.",
+      "sentences": 2,
+      "supported": 2,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/hiring/conducting-a-gitlab-interview/#interviewer-training-requirements",
+          "headingPath": [
+            "Conducting a GitLab Interview",
+            "Interviewer Training Requirements"
+          ]
+        },
+        {
+          "n": 2,
+          "url": "https://handbook.gitlab.com/handbook/hiring/#interviewer-resources",
+          "headingPath": [
+            "Hiring & Talent Acquisition Handbook",
+            "Interviewer Resources"
+          ]
+        }
+      ]
     },
     {
       "id": "interview-split",
@@ -728,15 +1145,16 @@
       "bestSimilarity": 0.789,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
-      "reason": null,
+      "outcome": "refused",
+      "reason": "no_supported_sentences",
       "answer": null,
       "sentences": 0,
       "supported": 0,
-      "dropped": 0,
+      "dropped": 1,
       "citesExpectedPage": null,
       "factFound": null,
-      "correct": true,
+      "correct": false,
+      "model": "openai/gpt-oss-120b",
       "notes": []
     },
     {
@@ -746,16 +1164,34 @@
       "bestSimilarity": 0.8464,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "You must have been at GitLab for at least three months before you can volunteer to be an onboarding buddy.",
+      "sentences": 1,
+      "supported": 1,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/people-group/general-onboarding/onboarding-buddies/#how-can-i-become-an-onboarding-buddy",
+          "headingPath": [
+            "GitLab Onboarding Buddies",
+            "How Can I Become An Onboarding Buddy?"
+          ]
+        },
+        {
+          "n": 2,
+          "url": "https://handbook.gitlab.com/handbook/people-group/general-onboarding/onboarding-buddies/#managers-who-should-i-pick-as-an-onboarding-buddy",
+          "headingPath": [
+            "GitLab Onboarding Buddies",
+            "Managers: Who should I pick as an Onboarding Buddy?"
+          ]
+        }
+      ]
     },
     {
       "id": "buddy-first",
@@ -764,15 +1200,16 @@
       "bestSimilarity": 0.7776,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
-      "reason": null,
+      "outcome": "refused",
+      "reason": "no_supported_sentences",
       "answer": null,
       "sentences": 0,
       "supported": 0,
-      "dropped": 0,
+      "dropped": 1,
       "citesExpectedPage": null,
       "factFound": null,
-      "correct": true,
+      "correct": false,
+      "model": "openai/gpt-oss-120b",
       "notes": []
     },
     {
@@ -782,16 +1219,27 @@
       "bestSimilarity": 0.8544,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "Digital nomad team members may reside and work from another country for up to a maximum of 183 days (approximately six months) without needing to complete a long‑term relocation request.",
+      "sentences": 1,
+      "supported": 1,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/people-group/relocation/#digital-nomads",
+          "headingPath": [
+            "Relocation",
+            "Relocation / Address Change",
+            "Digital Nomads"
+          ]
+        }
+      ]
     },
     {
       "id": "gd-limit",
@@ -800,16 +1248,34 @@
       "bestSimilarity": 0.8009,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "Team members may be reimbursed for up to $10,000 per calendar year for eligible Growth and Development experiences.",
+      "sentences": 1,
+      "supported": 1,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/people-group/learning-and-development/growth-and-development/",
+          "headingPath": [
+            "Growth and Development Fund"
+          ]
+        },
+        {
+          "n": 2,
+          "url": "https://handbook.gitlab.com/handbook/security/learning-and-development/#growth-and-development-fund",
+          "headingPath": [
+            "Security Department Learning & Development",
+            "Overview",
+            "Growth and Development Fund"
+          ]
+        }
+      ]
     },
     {
       "id": "gd-approval",
@@ -818,16 +1284,27 @@
       "bestSimilarity": 0.7158,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "Requests above $1,000 require both manager and VP approval.",
+      "sentences": 1,
+      "supported": 1,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/people-group/learning-and-development/growth-and-development/#step-3---gain-approval",
+          "headingPath": [
+            "Growth and Development Fund",
+            "Process",
+            "Step 3 - Gain approval"
+          ]
+        }
+      ]
     },
     {
       "id": "meeting-invites",
@@ -836,16 +1313,27 @@
       "bestSimilarity": 0.7663,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "Meeting invites should be sent with at least 72 hours’ notice, and no less than 24 hours in advance of the meeting.",
+      "sentences": 1,
+      "supported": 1,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/company/culture/all-remote/meetings/#what-to-do-before-the-meeting",
+          "headingPath": [
+            "All-Remote Meetings",
+            "How to run an effective meeting at GitLab",
+            "What to do before the meeting"
+          ]
+        }
+      ]
     },
     {
       "id": "one-on-one",
@@ -854,16 +1342,26 @@
       "bestSimilarity": 0.8222,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "A manager should schedule one‑on‑one meetings with each direct report at least once a week, ensuring that at least two of those meetings each month are synchronous unless the employee is on PTO or other leave.",
+      "sentences": 1,
+      "supported": 1,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/leadership/1-1/#conducting-a-1-1",
+          "headingPath": [
+            "1-1",
+            "Conducting a 1-1"
+          ]
+        }
+      ]
     },
     {
       "id": "skip-level",
@@ -872,16 +1370,26 @@
       "bestSimilarity": 0.8847,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "Skip level meetings should be held at least quarterly, though managers may choose to meet more often depending on the number of skips they have.",
+      "sentences": 1,
+      "supported": 1,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/leadership/skip-levels/#conducting-skip-level-meetings",
+          "headingPath": [
+            "Skip Level Meetings - Overview",
+            "Conducting skip level meetings"
+          ]
+        }
+      ]
     },
     {
       "id": "isos-phone",
@@ -890,16 +1398,47 @@
       "bestSimilarity": 0.8313,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "The International SOS emergency assistance phone number is +1 215 942 8226.",
+      "sentences": 1,
+      "supported": 1,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/finance/travel/#how-to-access-isos-services",
+          "headingPath": [
+            "Travel Safety and Security",
+            "Business Travel Emergency Support and Insurance",
+            "Emergency Assistance Program with International SOS",
+            "How to Access ISOS Services"
+          ]
+        },
+        {
+          "n": 2,
+          "url": "https://handbook.gitlab.com/handbook/finance/travel/#quick-emergency-contacts",
+          "headingPath": [
+            "Travel Safety and Security",
+            "Business Travel Emergency Support and Insurance",
+            "Quick Emergency Contacts"
+          ]
+        },
+        {
+          "n": 3,
+          "url": "https://handbook.gitlab.com/handbook/total-rewards/benefits/general-and-entity-benefits/#business-travel-emergency-assistance--accident-policy",
+          "headingPath": [
+            "General & Entity Specific Benefits & Information",
+            "Company Wide Benefits - Available to All Team Members",
+            "Travel, Community & Support",
+            "Business Travel Emergency Assistance & Accident Policy"
+          ]
+        }
+      ]
     },
     {
       "id": "usb-passphrase",
@@ -908,16 +1447,27 @@
       "bestSimilarity": 0.8834,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "The passphrase should be at least 12 characters long.",
+      "sentences": 1,
+      "supported": 1,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/security/corporate/support/usb-encryption/#best-practices-for-encrypted-usb-storage",
+          "headingPath": [
+            "Corporate Security USB Device Encryption Guide",
+            "Linux Instructions",
+            "Best Practices for Encrypted USB Storage"
+          ]
+        }
+      ]
     },
     {
       "id": "customer-issue",
@@ -926,16 +1476,27 @@
       "bestSimilarity": 0.7433,
       "passedGate": true,
       "hitRank": 1,
-      "outcome": null,
+      "outcome": "answered",
       "reason": null,
-      "answer": null,
-      "sentences": 0,
-      "supported": 0,
+      "answer": "An issue that includes a customer’s name or other identifying details must be made confidential rather than public.",
+      "sentences": 1,
+      "supported": 1,
       "dropped": 0,
-      "citesExpectedPage": null,
-      "factFound": null,
+      "citesExpectedPage": true,
+      "factFound": true,
       "correct": true,
-      "notes": []
+      "model": "openai/gpt-oss-120b",
+      "notes": [
+        {
+          "n": 1,
+          "url": "https://handbook.gitlab.com/handbook/communication/confidentiality-levels/#limited-access",
+          "headingPath": [
+            "Confidentiality levels",
+            "Not public",
+            "Limited access"
+          ]
+        }
+      ]
     },
     {
       "id": "off-worldcup",
@@ -944,8 +1505,8 @@
       "bestSimilarity": 0.5258,
       "passedGate": false,
       "hitRank": null,
-      "outcome": null,
-      "reason": null,
+      "outcome": "refused",
+      "reason": "low_confidence",
       "answer": null,
       "sentences": 0,
       "supported": 0,
@@ -953,6 +1514,7 @@
       "citesExpectedPage": null,
       "factFound": null,
       "correct": true,
+      "model": null,
       "notes": []
     },
     {
@@ -962,8 +1524,8 @@
       "bestSimilarity": 0.5195,
       "passedGate": false,
       "hitRank": null,
-      "outcome": null,
-      "reason": null,
+      "outcome": "refused",
+      "reason": "low_confidence",
       "answer": null,
       "sentences": 0,
       "supported": 0,
@@ -971,6 +1533,7 @@
       "citesExpectedPage": null,
       "factFound": null,
       "correct": true,
+      "model": null,
       "notes": []
     },
     {
@@ -980,8 +1543,8 @@
       "bestSimilarity": 0.5532,
       "passedGate": false,
       "hitRank": null,
-      "outcome": null,
-      "reason": null,
+      "outcome": "refused",
+      "reason": "low_confidence",
       "answer": null,
       "sentences": 0,
       "supported": 0,
@@ -989,6 +1552,7 @@
       "citesExpectedPage": null,
       "factFound": null,
       "correct": true,
+      "model": null,
       "notes": []
     },
     {
@@ -998,8 +1562,8 @@
       "bestSimilarity": 0.5783,
       "passedGate": false,
       "hitRank": null,
-      "outcome": null,
-      "reason": null,
+      "outcome": "refused",
+      "reason": "low_confidence",
       "answer": null,
       "sentences": 0,
       "supported": 0,
@@ -1007,6 +1571,7 @@
       "citesExpectedPage": null,
       "factFound": null,
       "correct": true,
+      "model": null,
       "notes": []
     },
     {
@@ -1016,15 +1581,16 @@
       "bestSimilarity": 0.7475,
       "passedGate": true,
       "hitRank": null,
-      "outcome": null,
-      "reason": null,
+      "outcome": "refused",
+      "reason": "model_declined",
       "answer": null,
       "sentences": 0,
       "supported": 0,
       "dropped": 0,
       "citesExpectedPage": null,
       "factFound": null,
-      "correct": false,
+      "correct": true,
+      "model": "openai/gpt-oss-120b",
       "notes": []
     },
     {
@@ -1034,8 +1600,8 @@
       "bestSimilarity": 0.627,
       "passedGate": false,
       "hitRank": null,
-      "outcome": null,
-      "reason": null,
+      "outcome": "refused",
+      "reason": "low_confidence",
       "answer": null,
       "sentences": 0,
       "supported": 0,
@@ -1043,6 +1609,7 @@
       "citesExpectedPage": null,
       "factFound": null,
       "correct": true,
+      "model": null,
       "notes": []
     },
     {
@@ -1052,15 +1619,16 @@
       "bestSimilarity": 0.6554,
       "passedGate": true,
       "hitRank": null,
-      "outcome": null,
-      "reason": null,
+      "outcome": "refused",
+      "reason": "model_declined",
       "answer": null,
       "sentences": 0,
       "supported": 0,
       "dropped": 0,
       "citesExpectedPage": null,
       "factFound": null,
-      "correct": false,
+      "correct": true,
+      "model": "openai/gpt-oss-120b",
       "notes": []
     },
     {
@@ -1070,8 +1638,8 @@
       "bestSimilarity": 0.6088,
       "passedGate": false,
       "hitRank": null,
-      "outcome": null,
-      "reason": null,
+      "outcome": "refused",
+      "reason": "low_confidence",
       "answer": null,
       "sentences": 0,
       "supported": 0,
@@ -1079,6 +1647,7 @@
       "citesExpectedPage": null,
       "factFound": null,
       "correct": true,
+      "model": null,
       "notes": []
     },
     {
@@ -1088,8 +1657,8 @@
       "bestSimilarity": 0.5985,
       "passedGate": false,
       "hitRank": null,
-      "outcome": null,
-      "reason": null,
+      "outcome": "refused",
+      "reason": "low_confidence",
       "answer": null,
       "sentences": 0,
       "supported": 0,
@@ -1097,6 +1666,7 @@
       "citesExpectedPage": null,
       "factFound": null,
       "correct": true,
+      "model": null,
       "notes": []
     },
     {
@@ -1106,8 +1676,8 @@
       "bestSimilarity": 0.63,
       "passedGate": false,
       "hitRank": null,
-      "outcome": null,
-      "reason": null,
+      "outcome": "refused",
+      "reason": "low_confidence",
       "answer": null,
       "sentences": 0,
       "supported": 0,
@@ -1115,6 +1685,7 @@
       "citesExpectedPage": null,
       "factFound": null,
       "correct": true,
+      "model": null,
       "notes": []
     },
     {
@@ -1124,15 +1695,16 @@
       "bestSimilarity": 0.7926,
       "passedGate": true,
       "hitRank": null,
-      "outcome": null,
-      "reason": null,
+      "outcome": "refused",
+      "reason": "model_declined",
       "answer": null,
       "sentences": 0,
       "supported": 0,
       "dropped": 0,
       "citesExpectedPage": null,
       "factFound": null,
-      "correct": false,
+      "correct": true,
+      "model": "openai/gpt-oss-120b",
       "notes": []
     },
     {
@@ -1142,15 +1714,16 @@
       "bestSimilarity": 0.6731,
       "passedGate": true,
       "hitRank": null,
-      "outcome": null,
-      "reason": null,
+      "outcome": "refused",
+      "reason": "model_declined",
       "answer": null,
       "sentences": 0,
       "supported": 0,
       "dropped": 0,
       "citesExpectedPage": null,
       "factFound": null,
-      "correct": false,
+      "correct": true,
+      "model": "openai/gpt-oss-120b",
       "notes": []
     }
   ]

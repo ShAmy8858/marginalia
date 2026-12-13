@@ -7,6 +7,10 @@ updates:
     groups:
       python:
         patterns: ["*"]
+    ignore:
+      # Kept below 5.3 on purpose: see decision 18 in docs/DECISIONS.md.
+      - dependency-name: mmh3
+        versions: [">=5.3"]
   - package-ecosystem: npm
     directory: /web
     schedule:
@@ -21,6 +25,12 @@ updates:
       - dependency-name: eslint-config-next
         update-types: ["version-update:semver-major"]
       - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
+      # The types follow the Node major the site runs on (24), and the lint and build tools
+      # pin TypeScript 5; move these by hand together with Node or Next.js.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: typescript
         update-types: ["version-update:semver-major"]
   - package-ecosystem: docker
     directory: /api

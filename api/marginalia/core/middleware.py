@@ -11,6 +11,7 @@ import uuid
 
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from marginalia.core.config import size_label
 from marginalia.core.errors import error_body
 from marginalia.core.logging import request_id_var
 
@@ -31,6 +32,7 @@ class RequestContextMiddleware:
         self.app = app
         self.production = production
         self.upload_limit = upload_max_bytes + MULTIPART_OVERHEAD_BYTES
+        self.upload_message = f"The file is larger than {size_label(upload_max_bytes)}."
 
     def _limit_for(self, path: str) -> int:
         return self.upload_limit if path == UPLOAD_PATH else MAX_JSON_BODY_BYTES
@@ -61,7 +63,7 @@ class RequestContextMiddleware:
                 if length is not None and (not length.isdigit() or int(length) > limit):
                     status = 413
                     message = (
-                        "The file is larger than 10 MB."
+                        self.upload_message
                         if path == UPLOAD_PATH
                         else "The request body is too large."
                     )

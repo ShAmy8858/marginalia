@@ -52,7 +52,7 @@ Each entry: the context, what was decided, the alternative rejected and why. New
 
 ## 9. Session tokens in a header instead of cookies
 
-**Context.** The web app (Vercel) and the API (Hugging Face) are on different sites; browsers increasingly block third-party cookies.
+**Context.** The web app and the API are separate Vercel projects on different `vercel.app` subdomains, which browsers treat as different sites (`vercel.app` is a public suffix); browsers increasingly block third-party cookies.
 **Decision.** Uploading a PDF returns a random token. The browser keeps it in `sessionStorage` for the tab and sends it as `Authorization: Bearer`. The API stores only its SHA-256 hash.
 **Rejected.** A cross-site cookie: blocked by default in several browsers, and it would need CSRF protection.
 
@@ -107,7 +107,7 @@ Each entry: the context, what was decided, the alternative rejected and why. New
 ## 18. `mmh3` pinned below 5.3
 
 **Context.** fastembed imports `mmh3` when it loads. On the development laptop, Windows Smart App Control blocks the unsigned 5.3.2 wheel, so the API would not start.
-**Decision.** A uv constraint, `mmh3<5.3`, with a comment saying why. Linux, where the Space and CI run, is unaffected either way.
+**Decision.** A uv constraint, `mmh3<5.3`, with a comment saying why. Linux, where Vercel and CI run, is unaffected either way. Dependabot ignores `mmh3` 5.3 and later, so it does not undo the pin.
 **Rejected.** Turning Smart App Control off: it is a machine-wide protection, and a project should not need it lowered.
 
 ## 19. A small entry point to run the API locally
@@ -115,3 +115,9 @@ Each entry: the context, what was decided, the alternative rejected and why. New
 **Context.** Async psycopg cannot use Windows' default proactor event loop, so `uvicorn marginalia.asgi:app` fails against Postgres on Windows. Uvicorn's access log also writes client addresses.
 **Decision.** `python -m marginalia.serve` runs uvicorn on a selector event loop with the access log off. The container runs uvicorn directly, with the same settings on its command line.
 **Rejected.** Asking Windows users to start uvicorn with extra flags: the loop has to be chosen before uvicorn creates it, and one command that works on every system is simpler to document.
+
+## 20. The API on Vercel Functions instead of a Hugging Face Space
+
+**Context.** The plan put the API in a free Docker Space on Hugging Face. When it came to deploying (13 December 2026), creating a Docker Space on CPU basic returned "402 Payment Required": Docker and Gradio Spaces now need a PRO plan, and only static Spaces are free. The project is limited to free tiers. The API is plain FastAPI, and its Linux install is about 320 MB, under the 500 MB limit for a Python function on Vercel.
+**Decision.** The API is a second Vercel project with `api/` as its root, run as a Python function in `iad1`, next to Neon's `us-east-1`. On Vercel the API switches to serverless mode (`VERCEL=1`): an upload is read and embedded inside its own request, because nothing runs after a function responds; no in-process timers, so the hourly workflow does the purging; and the model and Hugging Face caches go to `/tmp`, the only writable folder. Migrations run in the build step of production deployments. Vercel refuses request bodies over 4.5 MB, so uploads are capped at 4 MB instead of the PRD's 10 MB, checked in the browser and again in the API. `api/Dockerfile` stays, and CI still builds and smoke-tests it, so the API can move to any container host.
+**Rejected.** Paying for Hugging Face PRO: outside the free-tier rule. Another container host: the free ones generally need a card on file or sleep with cold starts of up to a minute, and Vercel already hosts the web app, so the API needed no new account. Keeping 10 MB by uploading straight to blob storage: a second upload path, a storage account and a cleanup job for files that are meant to live one hour.

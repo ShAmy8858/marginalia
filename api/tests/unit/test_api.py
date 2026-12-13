@@ -182,12 +182,13 @@ async def test_upload_rejections(client: httpx.AsyncClient) -> None:
 
 
 async def test_oversized_upload_is_413(client: httpx.AsyncClient) -> None:
-    big = b"%PDF-1.7\n" + b"0" * (10 * 1024 * 1024 + 10)
+    big = b"%PDF-1.7\n" + b"0" * (4 * 1024 * 1024 + 10)
     response = await client.post(
         "/v1/sessions", files={"file": ("big.pdf", big, "application/pdf")}
     )
     assert response.status_code == 413
     assert response.json()["error"]["code"] == "payload_too_large"
+    assert response.json()["error"]["message"] == "The file is larger than 4 MB."
 
 
 async def test_oversized_json_is_413(client: httpx.AsyncClient) -> None:

@@ -8,7 +8,7 @@ The screenshots come from a local run with the keyless quoting model, which answ
 
 ## Live demo
 
-Not deployed yet. [docs/RUNBOOK.md](docs/RUNBOOK.md) lists the steps; the link goes here once it is live.
+**[marginalia-one-omega.vercel.app](https://marginalia-one-omega.vercel.app)**. Answers come from Groq's gpt-oss-120b. After a quiet spell the first request starts the server, and the page counts the seconds while it does.
 
 ## Features
 
@@ -16,7 +16,7 @@ Not deployed yet. [docs/RUNBOOK.md](docs/RUNBOOK.md) lists the steps; the link g
 - **The source, highlighted.** Opening a note shows the passage with the exact words the sentence rests on marked with a highlighter stroke, its heading path, and a link to the original page. Hovering a sentence draws a thin line to its note.
 - **Hybrid retrieval.** pgvector similarity and Postgres full-text search, merged with reciprocal rank fusion. Keyword scores weight rare words above common ones.
 - **Refusals with a reason.** Below a calibrated similarity the model is never asked. Either way, a refusal names what was searched, lists the three nearest pages, and offers a form that emails the question and what was found to a person.
-- **Your own PDF.** Upload a PDF of up to 10 MB and ask about it with the same reader. It belongs to the browser tab that uploaded it and is deleted an hour later, or at once on request. Questions about it are not stored.
+- **Your own PDF.** Upload a PDF of up to 4 MB and ask about it with the same reader. It belongs to the browser tab that uploaded it and is deleted an hour later, or at once on request. Questions about it are not stored.
 - **Follow-up questions.** The last three turns are sent along, and a small model rewrites the follow-up into a standalone question before retrieval.
 - **Unanswered-question log.** Handbook questions that got no answer, with the nearest pages and score, appear on a password-protected desk with the handoff requests.
 - **Public evaluation.** [/evaluation](web/src/app/evaluation/page.tsx) shows 50 fixed questions: retrieval hits, the confidence gate, and, when run with a model, citation support and correct refusals. A scheduled workflow reruns it and opens a pull request with the new numbers.
@@ -31,7 +31,7 @@ Not deployed yet. [docs/RUNBOOK.md](docs/RUNBOOK.md) lists the steps; the link g
 ```mermaid
 flowchart LR
   R[Reader] -->|pages| W[Next.js on Vercel]
-  R -->|POST /v1/ask, streamed| A[FastAPI on a Hugging Face Space]
+  R -->|POST /v1/ask, streamed| A[FastAPI on Vercel Functions]
   W -->|desk, admin token| A
   A --> P[(Postgres + pgvector on Neon)]
   A -->|answer, rewrite| L[Groq, then Gemini]
@@ -81,7 +81,7 @@ The ingest downloads two handbook sections at the pinned commit and the embeddin
 ## Tests
 
 ```bash
-cd api && uv run python -m pytest -q          # 189 tests; set TEST_DATABASE_URL to also run the store tests on Postgres
+cd api && uv run python -m pytest -q          # 196 tests; set TEST_DATABASE_URL to also run the store tests on Postgres
 cd web && pnpm check                          # lint, types, unit tests
 cd web && pnpm test:e2e                       # Playwright, desktop and phone, with axe
 cd api && uv run python -m evals.run          # the 50-question eval; full mode needs DATABASE_URL and GROQ_API_KEY
@@ -91,24 +91,23 @@ The guard tests feed the citation checker malformed model output (missing and in
 
 ## Deployment
 
-The API runs as a Docker Space on Hugging Face, the database on Neon, the web app on Vercel. [docs/RUNBOOK.md](docs/RUNBOOK.md) has every step, the secrets each service needs, the smoke test and the rollback.
+The web app and the API are two Vercel projects from this repository (`web/` and `api/`), and the database is on Neon. Pushing to `main` deploys both. [docs/RUNBOOK.md](docs/RUNBOOK.md) has every step, the secrets each service needs, the smoke test and the rollback. `api/Dockerfile` runs the same API on any container host.
 
 ## Three decisions
 
 1. **The citation check is code, not a prompt.** The model is asked to cite, and then each streamed sentence is parsed and checked against the passages it was given; a sentence with no valid citation is dropped. A prompt-only rule was rejected because models drift from it, and an uncited sentence beside cited ones reads as sourced.
-2. **Hybrid retrieval instead of vectors alone.** Handbook questions name tools and acronyms (Navan, FMLA, PTO) that a small embedding model blurs. Vector search alone was rejected because those exact names are what many questions turn on; a reranker was rejected because the free Space has no CPU to spare.
+2. **Hybrid retrieval instead of vectors alone.** Handbook questions name tools and acronyms (Navan, FMLA, PTO) that a small embedding model blurs. Vector search alone was rejected because those exact names are what many questions turn on; a reranker was rejected because the free host has no CPU to spare.
 3. **Refuse below a threshold instead of always answering.** A question whose closest passage scores under 0.64 is refused without calling the model. Always answering was rejected: with weak passages the model guesses fluently, which is the failure this product exists to prevent.
 
-All nineteen, with context, are in [docs/DECISIONS.md](docs/DECISIONS.md).
+All twenty, with context, are in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Known limits
 
 - The 0.64 gate was chosen on the same 50 questions the evaluation page reports, so the gate numbers are in-sample. Four of the twelve questions the handbook does not answer score above it and rely on the model to decline.
-- The published evaluation is the retrieval run. The full run, with the model and the citation checks, needs a Groq key in CI and has not run yet.
 - The support score is mechanical (shared content words), so a faithful paraphrase can count as unsupported.
 - English only. PDFs need a text layer; scanned pages are refused, and at most 300 pages or 400 passages are read.
-- The free Space sleeps after a quiet spell; the first question can wait up to a minute, and the page says so while it waits.
-- The free tiers bound use: 8 questions a minute and 80 a day per visitor, and a shared daily cap on model calls.
+- The API stops after a quiet spell, and the next request waits while it starts. Uploads are capped at 4 MB, not the 10 MB first planned, because Vercel refuses larger request bodies ([decision 20](docs/DECISIONS.md#20-the-api-on-vercel-functions-instead-of-a-hugging-face-space)).
+- The free tiers bound use: 8 questions a minute and 80 a day per visitor, and a daily cap on model calls. Without Upstash these are counted per server instance, so they are approximate.
 - The corpus is nine sections of the handbook (840 pages) at one commit, not the whole handbook, and not kept in sync.
 - The social preview image shows an answer written by the quoting model, since no model key was available when it was taken.
 

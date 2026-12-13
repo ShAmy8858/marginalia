@@ -2,12 +2,12 @@
 
 import type { Awake } from "../use-awake";
 
-/** Shown only when the API is slow to answer: the free host puts it to sleep when idle. */
+/** Shown only when the API is slow to answer: the host stops it when idle and starts it on demand. */
 export function WakingNotice({ awake }: { awake: Awake }) {
   if (awake.state === "waking") {
     return (
       <p role="status" className="border-l-2 border-oxblood pl-3 font-sans text-sm text-graphite">
-        The server is waking up after a quiet spell; on the free host this takes up to a minute.{" "}
+        The server is starting after a quiet spell.{" "}
         <span className="tabular">{awake.seconds} s</span>
       </p>
     );

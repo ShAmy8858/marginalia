@@ -1,8 +1,8 @@
 name: Purge expired uploads
 
-# The API deletes each upload when its hour is up, from a timer inside the process. A free
-# Space can sleep or restart and lose that timer, so every hour this asks the API to delete
-# anything expired, retry handoff emails, and drop records past the retention period.
+# Every hour this asks the API to delete expired uploads, retry handoff emails, and drop records
+# past the retention period. On Vercel it is the only purge, since functions keep no timers; on a
+# container host it backs up the timer inside the process, which a restart loses.
 on:
   schedule:
     - cron: "7 * * * *"
@@ -34,7 +34,7 @@ jobs:
           API_URL: ${{ secrets.MARGINALIA_API_URL }}
           MAINTENANCE_TOKEN: ${{ secrets.MAINTENANCE_TOKEN }}
         run: |
-          # A sleeping Space takes up to a minute to wake.
+          # Retries cover a cold start and a database waking from sleep.
           result=$(curl -fsS --retry 4 --retry-delay 15 --retry-all-errors --max-time 90 \
             -X POST -H "Authorization: Bearer $MAINTENANCE_TOKEN" "$API_URL/v1/maintenance/purge")
           echo "Purge result: $result" >> "$GITHUB_STEP_SUMMARY"

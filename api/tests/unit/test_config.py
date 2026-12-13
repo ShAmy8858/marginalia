@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from marginalia.core.config import SCRATCH_HF_HOME, Settings, use_scratch_space
+from marginalia.core.config import SCRATCH_HF_HOME, Settings, size_label, use_scratch_space
 
 
 def test_vercel_switches_on_serverless_mode(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -41,3 +41,10 @@ def test_scratch_space_leaves_other_hosts_and_a_chosen_home_alone() -> None:
     chosen = {"VERCEL": "1", "HF_HOME": "/srv/models"}
     use_scratch_space(chosen)
     assert chosen["HF_HOME"] == "/srv/models"
+
+
+def test_the_upload_cap_fits_under_vercels_request_limit() -> None:
+    settings = Settings(_env_file=None)  # pyright: ignore[reportCallIssue]
+    assert settings.upload_max_bytes < 4.5 * 1000 * 1000
+    assert size_label(settings.upload_max_bytes) == "4 MB"
+    assert size_label(1536 * 1024) == "1.5 MB"

@@ -11,7 +11,7 @@ Marginalia answers questions from a body of documents and cites every sentence i
 | GitLab Handbook repository | Read once per ingest, as a tar archive of chosen sections at a pinned commit |
 | Groq, Gemini | Answer generation and follow-up rewriting, server side only |
 | Resend | Handoff emails |
-| Upstash Redis | Shared rate-limit counters (optional; in-process counters otherwise) |
+| Upstash Redis | Shared rate-limit counters (optional; otherwise each process or function instance counts on its own) |
 | GitHub Actions | CI, the evaluation run, manual re-ingest, the hourly purge call |
 
 ## Components
@@ -24,7 +24,7 @@ flowchart LR
   subgraph Vercel
     N[Next.js server: pages, desk proxy]
   end
-  subgraph HF[Hugging Face Space, Docker]
+  subgraph VF[Vercel Functions, Python]
     A[FastAPI]
     E[embed: fastembed bge-small, CPU]
     R[retrieve: vector + keyword + RRF]
@@ -161,7 +161,7 @@ All routes return errors as `{"error": {"code", "message", "details", "requestId
 | `/v1/corpus` | GET | none | | corpus name, licence, sections, counts, commit, ingest date |
 | `/v1/ask` | POST | none; session token for `scope: "upload"` | `{question, scope, history[≤3]}` | `text/event-stream`, events below |
 | `/v1/passages/{id}` | GET | none for handbook passages; session token for upload passages | | passage, heading path, document, text before and after |
-| `/v1/sessions` | POST | none; returns a session token | multipart `file`, PDF, ≤ 10 MB | `202 {sessionId, token, status, expiresAt}` |
+| `/v1/sessions` | POST | none; returns a session token | multipart `file`, PDF, ≤ 4 MB | `202 {sessionId, token, status, expiresAt}` |
 | `/v1/sessions/current` | GET | session token | | status, progress, filename, pages, chunks, expiry |
 | `/v1/sessions/current` | DELETE | session token | | `204`; deletes the file's rows at once |
 | `/v1/handoffs` | POST | none; `Idempotency-Key` header | `{questionId, email, name?, note?, website}` (`website` is a honeypot) | `201 {id, status}` |
@@ -224,15 +224,15 @@ Rule 1 (every sentence cited) and rule 2 (refuse below threshold) are enforced i
 
 ### Uploading a PDF
 
-1. `POST /v1/sessions` streams the body with a 10 MB cap, checks the `%PDF-` signature, creates a session row (`processing`, expires in 60 minutes) and returns `202` with a token.
-2. A background task extracts text with `pypdf`. A file with almost no extractable text is marked `failed` with the reason "no text layer" (scanned PDF). Pages past the cap are skipped and reported.
+1. `POST /v1/sessions` streams the body with a 4 MB cap (Vercel refuses a function request body over 4.5 MB), checks the `%PDF-` signature, creates a session row (`processing`, expires in 60 minutes) and returns `202` with a token.
+2. Text is extracted with `pypdf`: in a background task on a container host, and inside the upload request on Vercel, where nothing runs after the response is sent. A file with almost no extractable text is marked `failed` with the reason "no text layer" (scanned PDF). Pages past the cap are skipped and reported.
 3. Chunks are embedded in a worker thread, one upload at a time, and written to `session_chunks`.
-4. The browser polls `/v1/sessions/current` for honest progress (pages read, passages embedded).
+4. The browser polls `/v1/sessions/current` for honest progress (pages read, passages embedded). On Vercel the upload's response already says `ready` or `failed`.
 5. Questions with `scope: "upload"` search only that session's rows.
 
 ### Expiry
 
-Rows stop being readable at `expires_at` (every query filters on it). They are deleted by a purge that runs when the API starts, at each known expiry while the process is awake, and from an hourly GitHub Actions call to `/v1/maintenance/purge` that also wakes a sleeping Space. `DELETE /v1/sessions/current` removes a file at once.
+Rows stop being readable at `expires_at` (every query filters on it). They are deleted by an hourly GitHub Actions call to `/v1/maintenance/purge` and, on a long-running host, by a purge when the API starts and at each known expiry while the process is up. Vercel functions have no timers, so there the hourly call does the deleting. `DELETE /v1/sessions/current` removes a file at once.
 
 ## Testing
 
@@ -252,7 +252,7 @@ Rows stop being readable at `expires_at` (every query filters on it). They are d
 | Free LLM quota | A visitor or bot drains it | `/v1/ask` | Per-address limits per minute and per day, a global daily ceiling with a polite message, question length cap, output token cap |
 | Answer integrity | Prompt injection in handbook text or an uploaded PDF tells the model to answer from elsewhere or emit links | Passages in the prompt | Passages are fenced as quoted data; the guard drops any sentence without a citation to a retrieved passage; output is rendered as text, never HTML; the model has no tools |
 | Uploaded files | Another visitor reads them | `/v1/passages/{id}`, `/v1/ask` | Session rows readable only with the session's bearer token (hash compared); ids are random UUIDs; expiry filter on every query |
-| Server CPU and memory | Oversized or malicious PDF | `/v1/sessions` | 10 MB streamed cap, signature check, page and chunk caps, one embedding job at a time, encrypted PDFs refused, parse in a worker thread with a time limit |
+| Server CPU and memory | Oversized or malicious PDF | `/v1/sessions` | 4 MB streamed cap, signature check, page and chunk caps, one embedding job at a time, encrypted PDFs refused, parse in a worker thread with a time limit |
 | Handoff email | Spam relay or abuse | `/v1/handoffs` | Only to the configured owner address; honeypot field; per-IP limit; idempotency key; question text comes from the stored record, not the request |
 | Visitor personal data | Emails and questions leak or linger | Database, logs | Logs carry no question text or email; desk routes need the admin token; questions and handoffs deleted after 90 days; uploads after one hour |
 | Desk view | Unauthorised access | `/desk`, `/v1/desk/*` | Basic auth on the page (Next.js middleware), bearer admin token on the API with constant-time comparison; token never sent to the browser |
@@ -264,8 +264,10 @@ Rows stop being readable at `expires_at` (every query filters on it). They are d
 
 | Limit | Effect | What happens when hit |
 |---|---|---|
-| Hugging Face Space, CPU basic, sleeps after inactivity | Cold start of 30 to 60 s | The page says the server is waking up and counts the seconds; the first screen does not depend on the API |
-| Embedding on 2 shared vCPUs | A large PDF takes minutes | Page cap and passage cap per upload; the reader is told what was skipped |
+| Vercel Functions stop when idle | A cold start installs dependencies from Vercel's cache and downloads the embedding model to `/tmp` | The page says the server is starting and counts the seconds; the first screen does not depend on the API |
+| Vercel Functions refuse request bodies over 4.5 MB | The PRD's 10 MB upload cannot reach the API | Uploads are capped at 4 MB, checked in the browser before sending and again by the API |
+| Without Upstash, counters live in each function instance | Rate limits and the daily model cap are counted per instance | The free model tiers' own daily quotas are the hard ceiling, and they cost nothing when spent |
+| Embedding on a shared CPU | A large PDF takes a while | Page cap and passage cap per upload; the reader is told what was skipped |
 | Neon free storage | Corpus must stay well under the cap | A pinned subset of the handbook (People, Company, Security, Finance); 384-dimension vectors |
 | Neon scales to zero | The purge must not keep compute awake | The in-process purge is scheduled at known expiry times, not polled |
 | Groq and Gemini free tiers | Rate limits and daily quotas | Fallback from Groq to Gemini; a clear message when both are spent |

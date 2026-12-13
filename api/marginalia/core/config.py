@@ -110,7 +110,8 @@ class Settings(BaseSettings):
     trusted_proxy_hops: int = Field(default=0, ge=0, le=5)
 
     session_ttl_minutes: int = Field(default=60, ge=1, le=24 * 60)
-    upload_max_bytes: int = Field(default=10 * 1024 * 1024, ge=1024)
+    # Vercel Functions refuse a request body over 4.5 MB before the app sees it.
+    upload_max_bytes: int = Field(default=4 * 1024 * 1024, ge=1024)
     upload_max_pages: int = Field(default=300, ge=1)
     upload_max_chunks: int = Field(default=400, ge=1)
     upload_parse_seconds: float = Field(default=60.0, gt=0)
@@ -163,6 +164,11 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+def size_label(size: int) -> str:
+    """A byte count as readers see it: 4194304 is "4 MB", 1572864 is "1.5 MB"."""
+    return f"{size / 1024 / 1024:.1f}".removesuffix(".0") + " MB"
 
 
 SCRATCH_HF_HOME = "/tmp/huggingface"  # noqa: S108 - the host's scratch space

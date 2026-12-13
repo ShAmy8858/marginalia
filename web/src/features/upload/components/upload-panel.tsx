@@ -12,7 +12,8 @@ import type { SessionState } from "@/features/reader/schema";
 
 import { clearUpload, loadUpload, saveUpload } from "../storage";
 
-const MAX_BYTES = 10 * 1024 * 1024;
+// The API's cap, which sits under Vercel's 4.5 MB limit on a function's request body.
+const MAX_BYTES = 4 * 1024 * 1024;
 const POLL_MS = 1200;
 const TICK_MS = 15_000;
 
@@ -106,7 +107,7 @@ export function UploadPanel() {
     if (file.size > MAX_BYTES) {
       setView({
         kind: "empty",
-        message: `${file.name} is ${megabytes(file.size)}. The limit is 10 MB.`,
+        message: `${file.name} is ${megabytes(file.size)}. The limit is 4 MB.`,
         tone: "error",
       });
       return;
@@ -185,7 +186,7 @@ export function UploadPanel() {
               )}
             </p>
             <p id={hintId} className="mt-1">
-              Up to 10 MB, with text you can select. A scanned PDF is only pictures of pages, so there is nothing to read.
+              Up to 4 MB, with text you can select. A scanned PDF is only pictures of pages, so there is nothing to read.
             </p>
           </div>
           <input

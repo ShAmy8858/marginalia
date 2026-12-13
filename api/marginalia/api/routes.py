@@ -42,6 +42,7 @@ from marginalia.api.schemas import (
     UnansweredOut,
     UnansweredPage,
 )
+from marginalia.core.config import size_label
 from marginalia.core.errors import AppError
 from marginalia.handoff.service import QuestionNotFound
 from marginalia.ingest.handbook import ATTRIBUTION, CORPUS_NAME, CORPUS_URL, LICENCE, LICENCE_URL
@@ -227,7 +228,11 @@ async def upload(request: Request, file: UploadFile = File(...)) -> SessionCreat
     )
     data = await file.read(settings.upload_max_bytes + 1)
     if len(data) > settings.upload_max_bytes:
-        raise AppError(413, "payload_too_large", "The file is larger than 10 MB.")
+        raise AppError(
+            413,
+            "payload_too_large",
+            f"The file is larger than {size_label(settings.upload_max_bytes)}.",
+        )
     if not data:
         raise AppError(422, "empty_file", "The file is empty.")
     try:
