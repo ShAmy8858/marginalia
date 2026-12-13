@@ -1,0 +1,11 @@
+# gitleaks reads this from the repository root. The default rules all stay on; the only
+# exception is the example environment files, which list variable names with empty values.
+# An empty "..._TOKEN=" followed by the next line's value looks like a key to the generic rule.
+title = "Marginalia"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Example environment files hold names, never values"
+paths = ['''(^|/)\.env\.example$''']

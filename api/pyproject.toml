@@ -38,6 +38,15 @@ dev = [
 # Control on the development laptop (no reputation yet); 5.2.x loads. Linux is unaffected.
 constraint-dependencies = ["mmh3<5.3"]
 
+# Vercel Functions (docs/RUNBOOK.md): the ASGI app to serve, and a build step that applies
+# the migrations on production deploys. Vercel installs the locked dependencies without the
+# dev group. The Dockerfile is the other way to run the same app.
+[tool.vercel]
+entrypoint = "marginalia.asgi:app"
+
+[tool.vercel.scripts]
+build = "python -m marginalia.vercel_build"
+
 [tool.ruff]
 line-length = 100
 target-version = "py312"

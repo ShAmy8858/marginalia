@@ -16,15 +16,18 @@ from fastapi.responses import StreamingResponse
 
 from marginalia.answer.service import AskRequest, Event, Turn
 from marginalia.api.deps import (
+    address_kind,
     bearer_token,
     get_services,
     limit,
     limit_ask,
+    proxy_hops,
     require_admin,
     require_maintenance,
 )
 from marginalia.api.schemas import (
     AskIn,
+    ClientIpOut,
     CorpusOut,
     HandoffIn,
     HandoffItemOut,
@@ -32,6 +35,7 @@ from marginalia.api.schemas import (
     HandoffPage,
     NearestOut,
     PassageOut,
+    ProxyHopOut,
     PurgeOut,
     SessionCreated,
     SessionOut,
@@ -346,6 +350,18 @@ async def handoffs(
             for h in page.items
         ],
         next_cursor=page.next_cursor,
+    )
+
+
+@v1.get("/desk/client-ip", dependencies=[Depends(require_admin)])
+async def client_ip_report(request: Request) -> ClientIpOut:
+    """How many proxies sit in front of the API, to set TRUSTED_PROXY_HOPS. No addresses."""
+    hops, suggested = proxy_hops(request)
+    return ClientIpOut(
+        peer_kind=address_kind(request.client.host) if request.client else "invalid",
+        forwarded_for=[ProxyHopOut(from_right=hop.from_right, kind=hop.kind) for hop in hops],
+        suggested_trusted_proxy_hops=suggested,
+        trusted_proxy_hops=get_services(request).settings.trusted_proxy_hops,
     )
 
 

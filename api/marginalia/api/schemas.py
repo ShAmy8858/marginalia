@@ -148,6 +148,18 @@ class HandoffPage(Model):
     next_cursor: str | None
 
 
+class ProxyHopOut(Model):
+    from_right: int
+    kind: Literal["public", "internal", "invalid"]
+
+
+class ClientIpOut(Model):
+    peer_kind: Literal["public", "internal", "invalid"]
+    forwarded_for: list[ProxyHopOut]
+    suggested_trusted_proxy_hops: int
+    trusted_proxy_hops: int
+
+
 class PurgeOut(Model):
     sessions_deleted: int
     handoffs_sent: int

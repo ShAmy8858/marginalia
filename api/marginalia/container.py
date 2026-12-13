@@ -110,7 +110,7 @@ def build_services(
         rrf_k=settings.rrf_k,
         min_similarity=settings.min_similarity,
     )
-    expiry = ExpiryScheduler(store)
+    expiry = ExpiryScheduler(store, timers=not settings.serverless)
     return Services(
         settings=settings,
         store=store,
@@ -128,6 +128,7 @@ def build_services(
                 parse_seconds=settings.upload_parse_seconds,
             ),
             expiry,
+            inline=settings.serverless,
         ),
         expiry=expiry,
         handoffs=HandoffService(

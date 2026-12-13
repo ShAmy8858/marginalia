@@ -1,0 +1,12 @@
+# Only the app, its migrations and the lockfile are deployed.
+tests/
+evals/
+var/
+.venv/
+.env
+.env.*
+**/__pycache__
+.pytest_cache/
+.ruff_cache/
+Dockerfile
+.dockerignore

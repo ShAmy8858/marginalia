@@ -183,3 +183,25 @@ async def test_long_files_are_cut_at_the_chunk_limit(store: MemoryStore, clock: 
 )
 def test_filenames_are_made_safe(name: str | None, safe: str) -> None:
     assert safe_filename(name) == safe
+
+
+async def test_serverless_reads_the_file_before_the_upload_answers(
+    store: MemoryStore, clock: Clock
+) -> None:
+    expiry = ExpiryScheduler(store, clock=clock, timers=False)
+    sessions = SessionService(
+        store,
+        HashEmbedder(),
+        UploadLimits(ttl=TTL, max_pages=300, max_chunks=400, parse_seconds=30),
+        expiry,
+        clock=clock,
+        inline=True,
+    )
+    record, token = await sessions.start("Remote policy.pdf", make_pdf(POLICY_PDF_PAGES))
+    # No background task: the upload request returns with the file already read.
+    assert record.status == "ready"
+    assert record.chunks_embedded == 2
+    current = await sessions.current(token)
+    assert current is not None and current.status == "ready"
+    # A frozen process would never fire a timer, so none is set.
+    assert expiry._task is None  # pyright: ignore[reportPrivateUsage]

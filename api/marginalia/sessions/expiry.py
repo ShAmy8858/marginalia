@@ -20,15 +20,23 @@ GRACE_SECONDS = 2.0
 
 class ExpiryScheduler:
     def __init__(
-        self, store: Store, *, clock: Callable[[], datetime] = lambda: datetime.now(UTC)
+        self,
+        store: Store,
+        *,
+        clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+        timers: bool = True,
     ) -> None:
         self._store = store
         self._clock = clock
+        # Off where the process is frozen between requests: a timer would never fire there.
+        self._timers = timers
         self._due: datetime | None = None
         self._task: asyncio.Task[None] | None = None
         self._running: set[asyncio.Task[None]] = set()
 
     def schedule(self, at: datetime) -> None:
+        if not self._timers:
+            return
         if self._due is not None and self._due <= at and self._task and not self._task.done():
             return
         if self._task and not self._task.done():

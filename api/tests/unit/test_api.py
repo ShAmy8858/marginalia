@@ -275,6 +275,24 @@ async def test_desk_needs_the_admin_token(client: httpx.AsyncClient) -> None:
     assert len(item["nearest"]) == 3
 
 
+async def test_client_ip_report_is_for_the_owner_and_holds_no_addresses(
+    client: httpx.AsyncClient,
+) -> None:
+    assert (await client.get("/v1/desk/client-ip")).status_code == 401
+    response = await client.get(
+        "/v1/desk/client-ip",
+        headers={
+            "Authorization": f"Bearer {ADMIN_TOKEN}",
+            "X-Forwarded-For": "1.2.3.4, 9.9.9.9, 10.16.0.5",
+        },
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["suggestedTrustedProxyHops"] == 2
+    assert [hop["kind"] for hop in body["forwardedFor"]] == ["internal", "public", "public"]
+    assert "9.9.9.9" not in response.text and "1.2.3.4" not in response.text
+
+
 async def test_desk_is_hidden_when_no_token_is_set(
     make_services: ServicesFactory, make_client: ClientFactory
 ) -> None:

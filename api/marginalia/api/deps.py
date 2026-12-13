@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import ipaddress
+from dataclasses import dataclass
+from typing import Literal
 
 from fastapi import Request
 from pydantic import SecretStr
@@ -34,6 +37,39 @@ def client_ip(request: Request, trusted_hops: int) -> str:
     if not chain:
         return peer
     return chain[max(0, len(chain) - trusted_hops)]
+
+
+AddressKind = Literal["public", "internal", "invalid"]
+
+
+@dataclass(frozen=True, slots=True)
+class ProxyHop:
+    from_right: int
+    kind: AddressKind
+
+
+def address_kind(value: str) -> AddressKind:
+    """Public, internal (private, shared or loopback) or not an address at all."""
+    try:
+        return "public" if ipaddress.ip_address(value).is_global else "internal"
+    except ValueError:
+        return "invalid"
+
+
+def proxy_hops(request: Request) -> tuple[list[ProxyHop], int]:
+    """What the proxies in front of the API wrote, without the addresses themselves.
+
+    Returns each X-Forwarded-For entry's position from the right and kind, and the hop count
+    that picks the first public address from the right: the visitor as the outermost proxy saw
+    them. Used once after deploying to set TRUSTED_PROXY_HOPS (docs/RUNBOOK.md).
+    """
+    chain = [part.strip() for part in request.headers.get("x-forwarded-for", "").split(",")]
+    hops = [
+        ProxyHop(from_right=position, kind=address_kind(part))
+        for position, part in enumerate(reversed([part for part in chain if part]), start=1)
+    ]
+    suggested = next((hop.from_right for hop in hops if hop.kind == "public"), 0)
+    return hops, suggested
 
 
 def caller_key(ip: str) -> str:

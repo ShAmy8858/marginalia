@@ -167,6 +167,7 @@ All routes return errors as `{"error": {"code", "message", "details", "requestId
 | `/v1/handoffs` | POST | none; `Idempotency-Key` header | `{questionId, email, name?, note?, website}` (`website` is a honeypot) | `201 {id, status}` |
 | `/v1/desk/unanswered` | GET | admin bearer token | `cursor`, `limit ≤ 50` | refused questions, newest first |
 | `/v1/desk/handoffs` | GET | admin bearer token | `cursor`, `limit ≤ 50` | handoffs, newest first |
+| `/v1/desk/client-ip` | GET | admin bearer token | | each `X-Forwarded-For` entry's position and kind (public or internal), no addresses, and the suggested `TRUSTED_PROXY_HOPS` |
 | `/v1/maintenance/purge` | POST | maintenance bearer token | | expired sessions deleted, handoff emails retried, old records removed |
 
 Session tokens travel in `Authorization: Bearer`. The API stores only their SHA-256 hash.
