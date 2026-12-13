@@ -1,0 +1,9 @@
+# Only the app, migrations and the lockfile go into the image.
+*
+!pyproject.toml
+!uv.lock
+!alembic.ini
+!marginalia/
+!migrations/
+**/__pycache__
+**/*.py[cod]

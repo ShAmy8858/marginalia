@@ -1,0 +1,86 @@
+name: Eval
+
+# The 50 fixed questions against the deployed corpus. With a Groq key it runs in full: the
+# model answers, the guard checks every sentence, and citations are scored against the passages
+# they cite. Without one it measures retrieval and the confidence gate. The results become a
+# pull request that updates web/src/content/eval-results.json, which the /evaluation page shows.
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "full needs GROQ_API_KEY; auto picks full when the key is set"
+        type: choice
+        options: [auto, full, retrieval]
+        default: auto
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: evals
+  cancel-in-progress: false
+
+env:
+  UV_VERSION: "0.13.15"
+
+jobs:
+  eval:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Skip when the corpus database is not configured
+        id: config
+        env:
+          EVAL_DATABASE_URL: ${{ secrets.EVAL_DATABASE_URL }}
+        run: |
+          if [ -z "$EVAL_DATABASE_URL" ]; then
+            echo "EVAL_DATABASE_URL is not set; nothing to evaluate against." >> "$GITHUB_STEP_SUMMARY"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.config.outputs.skip != 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: steps.config.outputs.skip != 'true'
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: api/uv.lock
+      - if: steps.config.outputs.skip != 'true'
+        run: uv sync --frozen --no-dev
+        working-directory: api
+      - name: Run the eval
+        if: steps.config.outputs.skip != 'true'
+        working-directory: api
+        env:
+          DATABASE_URL: ${{ secrets.EVAL_DATABASE_URL }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          MODE: ${{ inputs.mode || 'auto' }}
+        # Floors catch regressions; they are set below the first measured run, not targets.
+        run: |
+          uv run python -m evals.run --mode "$MODE" --out ../web/src/content/eval-results.json \
+            --fail-under-hit 0.9 --fail-under-refusals 0.6 --fail-under-support 0.7
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          data = json.load(open("../web/src/content/eval-results.json"))
+          print(f"Mode: {data['mode']}, model: {data['model']}")
+          for key, value in data["metrics"].items():
+              print(f"- {key}: {value}")
+          PY
+      - name: Open a pull request with the results
+        if: steps.config.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet -- web/src/content/eval-results.json && { echo "No change in the results."; exit 0; }
+          branch="evals/$(date -u +%Y-%m-%d-%H%M)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add web/src/content/eval-results.json
+          git commit -m "Update eval results"
+          git push origin "$branch"
+          gh pr create --title "Update eval results" --body "Produced by the Eval workflow, run ${{ github.run_id }}. See the run summary for the numbers."

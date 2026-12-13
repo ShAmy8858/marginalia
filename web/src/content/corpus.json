@@ -1,0 +1,22 @@
+{
+  "name": "GitLab Handbook",
+  "url": "https://handbook.gitlab.com/handbook/",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "attribution": "© GitLab B.V. and contributors",
+  "sections": [
+    "people-group",
+    "people-policies",
+    "total-rewards",
+    "hiring",
+    "company",
+    "communication",
+    "leadership",
+    "security",
+    "finance"
+  ],
+  "documents": 840,
+  "passages": 8860,
+  "ref": "b14f73c44aabb89ca74fc038da39e45374da2914",
+  "ingestedAt": "2026-12-12"
+}

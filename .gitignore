@@ -1,0 +1,48 @@
+# Personal working files: never public
+/momo-design-skill.md
+/planning/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local data: snapshots, downloaded corpus archives, model cache
+api/var/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Node and Next.js
+node_modules/
+.next/
+.next-e2e/
+out/
+*.tsbuildinfo
+next-env.d.ts
+.pnpm-store/
+.vercel/
+
+# Test output
+playwright-report/
+test-results/
+blob-report/
+coverage/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

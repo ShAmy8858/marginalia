@@ -1,0 +1,370 @@
+@import "tailwindcss";
+
+/*
+ * Tokens. The PRD's colours in OKLCH; each value round-trips to the hex in its comment.
+ * Roles and contrast ratios: docs/DESIGN.md. Components use these names, never raw values.
+ */
+:root {
+  color-scheme: light;
+  --paper: oklch(97.65% 0.0098 87.47); /* #FAF7F0 */
+  --raised: oklch(95% 0.0156 86.43); /* #F3EEE3 */
+  --ink: oklch(24.43% 0.008 84.59); /* #22201C */
+  --graphite: oklch(51.24% 0.0139 79.73); /* #6B665E */
+  --oxblood: oklch(39.1% 0.1245 17.88); /* #7A1F2B */
+  --highlight: oklch(87.54% 0.1554 97.59); /* #F2D64B */
+  --on-highlight: oklch(24.43% 0.008 84.59); /* #22201C in both themes */
+  --rule: oklch(89.85% 0.0199 87.52); /* #E3DDCF */
+  --line: oklch(61.96% 0.0183 79.3); /* #8C857A */
+  --drawer-shadow: -1px 0 0 var(--rule), -16px 0 40px oklch(24.43% 0.008 84.59 / 0.1);
+  --sheet-shadow: 0 -1px 0 var(--rule), 0 -12px 32px oklch(24.43% 0.008 84.59 / 0.1);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-press: 120ms;
+  --dur-hover: 240ms;
+  --dur-reveal: 480ms;
+  --dur-highlight: 600ms;
+  --header-h: 3.75rem;
+  --margin-w: 18rem;
+}
+
+/* Night reading: warm, low glare. Not a dark "AI" look. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: oklch(21.46% 0.0066 78.18); /* #1B1916 */
+    --raised: oklch(24.96% 0.0087 75.2); /* #24211D */
+    --ink: oklch(92.39% 0.019 83.06); /* #ECE5D8 */
+    --graphite: oklch(70.91% 0.0195 78.2); /* #A8A094 */
+    --oxblood: oklch(74.81% 0.0959 13.02); /* #E3949C */
+    --highlight: oklch(84.69% 0.1481 96.4); /* #E9CC4A */
+    --rule: oklch(31.61% 0.0141 76.36); /* #36312A */
+    --line: oklch(55.85% 0.0187 79.28); /* #7A7368 */
+    --drawer-shadow: -1px 0 0 var(--rule);
+    --sheet-shadow: 0 -1px 0 var(--rule);
+  }
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-paper: var(--paper);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-graphite: var(--graphite);
+  --color-oxblood: var(--oxblood);
+  --color-highlight: var(--highlight);
+  --color-on-highlight: var(--on-highlight);
+  --color-rule: var(--rule);
+  --color-line: var(--line);
+
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "Cascadia Mono", monospace;
+
+  --text-display: clamp(2rem, 1.35rem + 2.2vw, 3.25rem);
+  --text-display--line-height: 1.08;
+  --text-title: clamp(1.5rem, 1.2rem + 1.1vw, 2.125rem);
+  --text-title--line-height: 1.18;
+  --text-reading: 1.125rem;
+  --text-reading--line-height: 1.6;
+  --text-reading-lg: 1.1875rem;
+  --text-reading-lg--line-height: 1.6;
+
+  --radius-*: initial;
+  --radius-sm: 6px;
+  --radius-lg: 10px;
+
+  --shadow-*: initial;
+  --shadow-drawer: var(--drawer-shadow);
+  --shadow-sheet: var(--sheet-shadow);
+
+  --ease-out: var(--ease-out);
+  --ease-in-out: var(--ease-in-out);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-optical-sizing: auto;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--oxblood);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--raised);
+    color: var(--ink);
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility measure {
+  max-width: 66ch;
+}
+
+/* The margin column of a printed page: a hairline on its left edge. */
+@utility margin-rule {
+  border-left: 1px solid var(--rule);
+}
+
+/* --- Buttons: the fill recipe, in oxblood -------------------------------------------------- */
+.btn-fill {
+  --fill: var(--oxblood);
+  --on-fill: var(--paper);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--fill);
+  background: transparent;
+  color: var(--fill);
+  transition: color var(--dur-hover) var(--ease-out);
+}
+
+.btn-fill::before,
+.btn-fill::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 2.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--fill);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 600ms var(--ease-out);
+}
+
+.btn-fill::before {
+  top: 0;
+  left: 0;
+}
+
+.btn-fill::after {
+  top: 100%;
+  left: 100%;
+}
+
+/* The primary action rests filled; the secondary rests outlined and fills on hover. */
+.btn-fill[data-variant="primary"] {
+  background: var(--fill);
+  color: var(--on-fill);
+}
+
+@media (hover: hover) {
+  .btn-fill:hover:not(:disabled) {
+    color: var(--on-fill);
+  }
+
+  .btn-fill:hover:not(:disabled)::before,
+  .btn-fill:hover:not(:disabled)::after {
+    transform: translate(-50%, -50%) scale(var(--fill-scale, 12));
+  }
+}
+
+.btn-fill:focus-visible {
+  outline: 2px solid var(--fill);
+  outline-offset: 3px;
+}
+
+.btn-fill:active:not(:disabled) {
+  filter: brightness(0.9);
+}
+
+.btn-fill:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+/* --- The answer ------------------------------------------------------------------------- */
+
+/* A sentence the reader is pointing at, and the note it cites. */
+.sentence[data-active="true"] {
+  text-decoration-line: underline;
+  text-decoration-color: var(--oxblood);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+}
+
+.note-in {
+  animation: note-in var(--dur-reveal) var(--ease-out) both;
+}
+
+@keyframes note-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* The leader line from a sentence to its note draws itself from left to right. */
+.leader {
+  stroke-dasharray: var(--length) var(--length);
+  stroke-dashoffset: var(--length);
+  animation: leader-draw var(--dur-hover) var(--ease-out) forwards;
+}
+
+@keyframes leader-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* --- The highlighter: the only use of the highlight colour ----------------------------- */
+.highlight-stroke {
+  background-image: linear-gradient(var(--highlight), var(--highlight));
+  background-repeat: no-repeat;
+  background-position: 0 55%;
+  background-size: 100% 88%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  color: var(--on-highlight);
+  border-radius: 2px;
+  padding-inline: 0.08em;
+}
+
+.highlight-stroke[data-draw="true"] {
+  animation:
+    highlight-draw var(--dur-highlight) var(--ease-out) both,
+    highlight-ink var(--dur-highlight) var(--ease-out) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes highlight-draw {
+  from {
+    background-size: 0% 88%;
+  }
+}
+
+@keyframes highlight-ink {
+  from {
+    color: var(--ink);
+  }
+}
+
+/* --- Drawer (desktop) and sheet (phone) --------------------------------------------------- */
+.overlay[data-state="open"] {
+  animation: fade-in var(--dur-reveal) var(--ease-out);
+}
+
+.overlay[data-state="closed"] {
+  animation: fade-out 160ms var(--ease-out);
+}
+
+.drawer[data-state="open"] {
+  animation: drawer-in var(--dur-reveal) var(--ease-out);
+}
+
+.drawer[data-state="closed"] {
+  animation: drawer-out 180ms var(--ease-out);
+}
+
+.sheet[data-state="open"] {
+  animation: sheet-in var(--dur-reveal) var(--ease-out);
+}
+
+.sheet[data-state="closed"] {
+  animation: sheet-out 180ms var(--ease-out);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes drawer-out {
+  to {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes sheet-out {
+  to {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-fill,
+  .btn-fill::before,
+  .btn-fill::after {
+    transition-duration: 1ms;
+  }
+
+  .note-in,
+  .leader,
+  .highlight-stroke[data-draw="true"] {
+    animation: none;
+  }
+
+  .leader {
+    stroke-dashoffset: 0;
+  }
+
+  .drawer[data-state="open"],
+  .drawer[data-state="closed"],
+  .sheet[data-state="open"],
+  .sheet[data-state="closed"] {
+    animation-name: fade-in;
+  }
+
+  .drawer[data-state="closed"],
+  .sheet[data-state="closed"] {
+    animation-name: fade-out;
+  }
+}

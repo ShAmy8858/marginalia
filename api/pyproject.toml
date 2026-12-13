@@ -1,0 +1,78 @@
+[project]
+name = "marginalia-api"
+version = "0.1.0"
+description = "Marginalia: answers from a company's own documents, with every claim cited in the margin"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "alembic>=1.20,<2",
+    "fastapi>=0.168,<0.169",
+    "fastembed>=0.9.1,<0.10",
+    "httpx>=0.29,<0.30",
+    "langchain-core>=1.9,<2",
+    "langchain-google-genai>=4.6,<5",
+    "langchain-groq>=1.2,<2",
+    "pgvector>=0.5.1,<0.6",
+    "psycopg[binary]>=3.3,<4",
+    "pydantic>=2.14,<3",
+    "pydantic-settings>=2.16,<3",
+    "pypdf>=7.3,<8",
+    "python-multipart>=0.0.34",
+    "sqlalchemy[asyncio]>=2.1,<2.2",
+    "uvicorn[standard]>=0.56,<0.57",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "pip-audit>=2.9",
+    "pyright>=1.1.414,<1.2",
+    "pytest>=9.2,<10",
+    "pytest-asyncio>=1.5,<2",
+    "ruff>=0.17,<0.18",
+]
+# fastembed imports mmh3 at package load. The 5.3.2 Windows wheel is blocked by Smart App
+# Control on the development laptop (no reputation yet); 5.2.x loads. Linux is unaffected.
+constraint-dependencies = ["mmh3<5.3"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["var"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC", "RUF", "SIM", "PTH"]
+# RUF001: the product prints typographic characters on purpose (› in heading paths,
+# curly apostrophes in text matching, no-break spaces in source cleanup).
+ignore = ["S101", "RUF001"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI's dependency markers are meant to be called in defaults.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Header", "fastapi.File"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "S311"]
+"migrations/**" = ["E501"]
+
+[tool.pyright]
+include = ["marginalia", "tests", "evals"]
+exclude = ["migrations", ".venv", "var"]
+pythonVersion = "3.12"
+venvPath = "."
+venv = ".venv"
+typeCheckingMode = "strict"
+# Third-party packages without complete stubs would otherwise flood strict mode.
+reportMissingTypeStubs = false
+reportUnknownMemberType = false
+reportUnknownVariableType = false
+reportUnknownArgumentType = false
+reportUnknownParameterType = false
+reportUnknownLambdaType = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]

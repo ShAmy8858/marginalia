@@ -1,0 +1,41 @@
+name: Purge expired uploads
+
+# The API deletes each upload when its hour is up, from a timer inside the process. A free
+# Space can sleep or restart and lose that timer, so every hour this asks the API to delete
+# anything expired, retry handoff emails, and drop records past the retention period.
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: purge-sessions
+  cancel-in-progress: false
+
+jobs:
+  purge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Skip when the API is not configured
+        id: config
+        env:
+          API_URL: ${{ secrets.MARGINALIA_API_URL }}
+        run: |
+          if [ -z "$API_URL" ]; then
+            echo "MARGINALIA_API_URL is not set; nothing to purge." >> "$GITHUB_STEP_SUMMARY"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Purge
+        if: steps.config.outputs.skip != 'true'
+        env:
+          API_URL: ${{ secrets.MARGINALIA_API_URL }}
+          MAINTENANCE_TOKEN: ${{ secrets.MAINTENANCE_TOKEN }}
+        run: |
+          # A sleeping Space takes up to a minute to wake.
+          result=$(curl -fsS --retry 4 --retry-delay 15 --retry-all-errors --max-time 90 \
+            -X POST -H "Authorization: Bearer $MAINTENANCE_TOKEN" "$API_URL/v1/maintenance/purge")
+          echo "Purge result: $result" >> "$GITHUB_STEP_SUMMARY"
+          echo "$result"
