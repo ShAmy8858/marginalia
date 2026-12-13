@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from starlette.requests import Request
 
-from marginalia.api.deps import caller_key, client_ip
+from marginalia.api.deps import address_kind, caller_key, client_ip, proxy_hops
 
 
 def _request(peer: str, forwarded: str | None = None) -> Request:
@@ -39,3 +39,17 @@ def test_rate_limit_keys_never_contain_the_address() -> None:
     assert len(key) == 32
     assert key == caller_key("203.0.113.9")
     assert key != caller_key("203.0.113.10")
+
+
+def test_proxy_report_names_kinds_and_suggests_hops_without_addresses() -> None:
+    # A visitor, the edge proxy's public address, then an internal hop added last.
+    hops, suggested = proxy_hops(_request("10.0.0.1", "1.2.3.4, 9.9.9.9, 10.16.0.5"))
+    assert [(hop.from_right, hop.kind) for hop in hops] == [
+        (1, "internal"),
+        (2, "public"),
+        (3, "public"),
+    ]
+    assert suggested == 2
+    assert proxy_hops(_request("10.0.0.1"))[1] == 0
+    assert address_kind("100.64.0.1") == "internal"
+    assert address_kind("not-an-ip") == "invalid"

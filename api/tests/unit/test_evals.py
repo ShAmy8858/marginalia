@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+import pytest
+
+from evals import run as run_module
 from evals.run import EvalQuestion, evaluate, load_questions, page_url
 from marginalia.embed.hash_embedder import HashEmbedder
-from marginalia.llm.fake import ExtractiveFakeLLM
+from marginalia.llm.base import LLMError
+from marginalia.llm.fake import ExtractiveFakeLLM, ScriptedLLM
+from marginalia.llm.fallback import FallbackLLM
 from marginalia.store.memory import MemoryStore
 from tests.conftest import make_settings
 
@@ -81,3 +86,28 @@ async def test_full_mode_scores_citations_and_refusals(store: MemoryStore) -> No
     assert answered["citesExpectedPage"] is True
     assert answered["notes"]
     assert (await store.unanswered(None, 10)).items == [], "eval runs do not fill the desk"
+
+
+async def test_a_busy_model_is_asked_again_instead_of_scored(
+    store: MemoryStore, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(run_module, "BUSY_WAIT_SECONDS", 0.0)
+    llm = ScriptedLLM(
+        [
+            LLMError("groq", "429", rate_limited=True),
+            "Modern Health includes therapy sessions each year [1].",
+        ]
+    )
+    report = await evaluate(
+        QUESTIONS[:1],
+        settings=make_settings(),
+        store=store,
+        embedder=HashEmbedder(),
+        llm=FallbackLLM([llm]),  # as build_llm wraps every provider
+        mode="full",
+    )
+    [answered] = report["questions"]
+    assert answered["outcome"] == "answered"
+    assert answered["model"] is not None
+    assert report["model"] == answered["model"]
+    assert len(llm.calls) == 2

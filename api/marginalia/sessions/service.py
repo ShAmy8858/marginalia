@@ -56,9 +56,13 @@ class SessionService:
         expiry: ExpiryScheduler,
         *,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+        inline: bool = False,
     ) -> None:
         self._store = store
         self._embedder = embedder
+        # Serverless hosts freeze the process once the response is sent, so the file is read
+        # before the upload request answers instead of in a background task.
+        self._inline = inline
         self._limits = limits
         self._expiry = expiry
         self._clock = clock
@@ -80,6 +84,9 @@ class SessionService:
         )
         await self._store.create_session(record)
         self._expiry.schedule(record.expires_at)
+        if self._inline:
+            await self._process(record, data)
+            return record, token
         task = asyncio.create_task(self._process(record, data))
         self._tasks.add(task)
         task.add_done_callback(self._tasks.discard)

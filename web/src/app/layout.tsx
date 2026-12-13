@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans, Newsreader } from "next/font/google";
+import localFont from "next/font/local";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
 
@@ -9,24 +9,33 @@ import { publicEnv } from "@/config/env";
 import { site } from "@/config/site";
 import "@/styles/globals.css";
 
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  axes: ["opsz"],
-  style: ["normal"],
+// Self-hosted from the repository (SIL Open Font License, licences in src/fonts) so a build
+// never depends on Google Fonts answering. Latin subsets, the same ones Google would serve.
+const newsreader = localFont({
+  src: "../fonts/newsreader-latin-standard-normal.woff2", // weight and optical-size axes
+  weight: "200 800",
+  style: "normal",
   variable: "--font-newsreader",
   display: "swap",
+  adjustFontFallback: "Times New Roman",
 });
-const plexSans = IBM_Plex_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500"],
+const plexSans = localFont({
+  src: [
+    { path: "../fonts/ibm-plex-sans-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/ibm-plex-sans-latin-500-normal.woff2", weight: "500", style: "normal" },
+  ],
   variable: "--font-plex-sans",
   display: "swap",
+  adjustFontFallback: "Arial",
 });
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
+const plexMono = localFont({
+  src: [
+    { path: "../fonts/ibm-plex-mono-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/ibm-plex-mono-latin-500-normal.woff2", weight: "500", style: "normal" },
+  ],
   variable: "--font-plex-mono",
   display: "swap",
+  adjustFontFallback: false,
 });
 
 /** Only the production deployment is indexed; previews and local runs are not. */

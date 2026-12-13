@@ -81,7 +81,7 @@ The ingest downloads two handbook sections at the pinned commit and the embeddin
 ## Tests
 
 ```bash
-cd api && uv run python -m pytest -q          # 187 tests; set TEST_DATABASE_URL to also run the store tests on Postgres
+cd api && uv run python -m pytest -q          # 189 tests; set TEST_DATABASE_URL to also run the store tests on Postgres
 cd web && pnpm check                          # lint, types, unit tests
 cd web && pnpm test:e2e                       # Playwright, desktop and phone, with axe
 cd api && uv run python -m evals.run          # the 50-question eval; full mode needs DATABASE_URL and GROQ_API_KEY

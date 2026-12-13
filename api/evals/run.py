@@ -40,6 +40,8 @@ log = logging.getLogger("marginalia.evals")
 
 HERE = Path(__file__).parent
 QUESTIONS = HERE / "questions.jsonl"
+BUSY_RETRIES = 3
+BUSY_WAIT_SECONDS = 65.0
 DEFAULT_OUT = HERE.parent.parent / "web" / "src" / "content" / "eval-results.json"
 # A kept sentence counts as supported when most of its content words are in what it cites.
 SUPPORT_MIN = 0.5
@@ -258,6 +260,7 @@ def _question_out(result: Result) -> dict[str, Any]:
         "citesExpectedPage": result.cites_expected,
         "factFound": result.fact_found,
         "correct": result.correct,
+        "model": result.model,
         "notes": result.notes,
     }
 
@@ -289,6 +292,13 @@ async def evaluate(
             # instead of falling back to Gemini partway through.
             await asyncio.sleep(pause_seconds)
         result = await evaluate_question(item, store=store, retriever=retriever, ask=ask)
+        for _ in range(BUSY_RETRIES):
+            if result.reason != "model_unavailable":
+                break
+            # The free tier said no for now (requests or tokens a minute). Wait and ask again
+            # rather than score an answer the model never had the chance to give.
+            await asyncio.sleep(BUSY_WAIT_SECONDS)
+            result = await evaluate_question(item, store=store, retriever=retriever, ask=ask)
         results.append(result)
         log.info(
             "eval_question",
@@ -303,7 +313,8 @@ async def evaluate(
 
     run_info = await store.latest_corpus_run()
     documents, passages = await store.corpus_counts()
-    model = next((r.model for r in results if r.model), None)
+    models = sorted({r.model for r in results if r.model})
+    model = models[0] if len(models) == 1 else (" and ".join(models) if models else None)
     return {
         "generatedAt": datetime.now(UTC).isoformat(timespec="seconds"),
         "mode": mode,
@@ -354,6 +365,10 @@ async def _main(args: argparse.Namespace) -> int:
     settings = get_settings()
     if args.min_similarity is not None:
         settings = settings.model_copy(update={"min_similarity": args.min_similarity})
+    if settings.groq_api_key is not None and args.mode != "retrieval":
+        # Measure the primary model alone. With the fallback on, a rate-limited question would
+        # be answered by Gemini and the published score would mix two models.
+        settings = settings.model_copy(update={"gemini_api_key": None})
     llm = build_llm(settings)
     mode: Mode = args.mode if args.mode != "auto" else ("full" if llm else "retrieval")
     if mode == "full" and llm is None:

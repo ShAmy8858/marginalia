@@ -6,7 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # The handbook snapshot every ingest and eval run reads, so results are reproducible.
@@ -54,6 +54,11 @@ class Settings(BaseSettings):
 
     environment: Literal["development", "test", "production"] = "development"
     log_level: str = "INFO"
+    # True on a host that freezes the process between requests: Vercel Functions, which set
+    # VERCEL=1, so it switches on by itself there. Uploads are then read inside the upload
+    # request, no expiry timers are set (the expires_at filter and the hourly purge cover
+    # them), and the embedding model is cached in /tmp, the only writable folder.
+    serverless: bool = Field(default=False, validation_alias=AliasChoices("serverless", "vercel"))
 
     # Unset: the in-memory store, loaded from the snapshot the ingest CLI writes.
     database_url: str | None = None
@@ -141,6 +146,12 @@ class Settings(BaseSettings):
                 raise ValueError("Production must not use the fake model or the hash embedder")
             if not self.admin_token or not self.maintenance_token:
                 raise ValueError("Production needs ADMIN_TOKEN and MAINTENANCE_TOKEN")
+        return self
+
+    @model_validator(mode="after")
+    def _serverless_cache(self) -> Settings:
+        if self.serverless and self.model_cache_dir is None:
+            self.model_cache_dir = Path("/tmp/fastembed")  # noqa: S108 - the host's scratch space
         return self
 
     @property
