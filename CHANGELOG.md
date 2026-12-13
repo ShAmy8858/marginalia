@@ -21,7 +21,7 @@ Deployed: the site at https://marginalia-one-omega.vercel.app, the API on Vercel
 
 ### Fixed
 
-- The evaluation run retries a busy model instead of scoring the question, and uses one model for the whole run.
+- The evaluation run retries a busy model instead of scoring the question, and uses one model for the whole run. If the model is still busy after every retry, the run stops and writes nothing rather than counting a refusal the model never made.
 
 ## [0.1.0] - 2026-12-13
 

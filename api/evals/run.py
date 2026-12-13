@@ -42,6 +42,12 @@ HERE = Path(__file__).parent
 QUESTIONS = HERE / "questions.jsonl"
 BUSY_RETRIES = 3
 BUSY_WAIT_SECONDS = 65.0
+
+
+class ModelBusy(RuntimeError):
+    """The model still refused after every retry: the free tier's quota is spent for now."""
+
+
 DEFAULT_OUT = HERE.parent.parent / "web" / "src" / "content" / "eval-results.json"
 # A kept sentence counts as supported when most of its content words are in what it cites.
 SUPPORT_MIN = 0.5
@@ -299,6 +305,12 @@ async def evaluate(
             # rather than score an answer the model never had the chance to give.
             await asyncio.sleep(BUSY_WAIT_SECONDS)
             result = await evaluate_question(item, store=store, retriever=retriever, ask=ask)
+        if result.reason == "model_unavailable":
+            # Scoring it would publish a refusal the model never made. Stop the whole run: once
+            # the quota is spent, every later question would end the same way.
+            raise ModelBusy(
+                f"{item.id}: the model was still unavailable after {BUSY_RETRIES} more tries"
+            )
         results.append(result)
         log.info(
             "eval_question",
@@ -386,6 +398,13 @@ async def _main(args: argparse.Namespace) -> int:
             mode=mode,
             pause_seconds=args.pause,
         )
+    except ModelBusy as busy:
+        print(
+            f"Stopped without writing results. {busy}; the free quota is probably spent. "
+            "Run it again once the quota resets.",
+            file=sys.stderr,
+        )
+        return 3
     finally:
         await store.close()
 

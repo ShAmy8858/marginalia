@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from evals import run as run_module
-from evals.run import EvalQuestion, evaluate, load_questions, page_url
+from evals.run import EvalQuestion, ModelBusy, evaluate, load_questions, page_url
 from marginalia.embed.hash_embedder import HashEmbedder
 from marginalia.llm.base import LLMError
 from marginalia.llm.fake import ExtractiveFakeLLM, ScriptedLLM
@@ -111,3 +111,21 @@ async def test_a_busy_model_is_asked_again_instead_of_scored(
     assert answered["model"] is not None
     assert report["model"] == answered["model"]
     assert len(llm.calls) == 2
+
+
+async def test_a_model_that_stays_busy_stops_the_run_instead_of_being_scored(
+    store: MemoryStore, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(run_module, "BUSY_WAIT_SECONDS", 0.0)
+    busy = [LLMError("groq", "429", rate_limited=True)] * (run_module.BUSY_RETRIES + 1)
+    llm = ScriptedLLM(list(busy))
+    with pytest.raises(ModelBusy, match=QUESTIONS[0].id):
+        await evaluate(
+            QUESTIONS[:1],
+            settings=make_settings(),
+            store=store,
+            embedder=HashEmbedder(),
+            llm=FallbackLLM([llm]),
+            mode="full",
+        )
+    assert len(llm.calls) == run_module.BUSY_RETRIES + 1
