@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import MutableMapping
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -162,3 +163,14 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+SCRATCH_HF_HOME = "/tmp/huggingface"  # noqa: S108 - the host's scratch space
+
+
+def use_scratch_space(environ: MutableMapping[str, str]) -> None:
+    """On Vercel only /tmp is writable. The model download (huggingface_hub and hf_xet) caches
+    and logs under HF_HOME, which defaults to ~/.cache, so it fails there unless moved. Call this
+    before anything imports huggingface_hub, which reads HF_HOME once at import."""
+    if environ.get("VERCEL"):
+        environ.setdefault("HF_HOME", SCRATCH_HF_HOME)

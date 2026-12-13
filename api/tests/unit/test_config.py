@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from marginalia.core.config import Settings
+from marginalia.core.config import SCRATCH_HF_HOME, Settings, use_scratch_space
 
 
 def test_vercel_switches_on_serverless_mode(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -25,3 +25,19 @@ def test_a_long_running_host_keeps_timers_and_its_own_cache(
     settings = Settings(_env_file=None)  # pyright: ignore[reportCallIssue]
     assert not settings.serverless
     assert settings.model_cache_dir is None
+
+
+def test_vercel_moves_the_model_download_into_scratch_space() -> None:
+    environ = {"VERCEL": "1"}
+    use_scratch_space(environ)
+    assert environ["HF_HOME"] == SCRATCH_HF_HOME
+
+
+def test_scratch_space_leaves_other_hosts_and_a_chosen_home_alone() -> None:
+    elsewhere: dict[str, str] = {}
+    use_scratch_space(elsewhere)
+    assert "HF_HOME" not in elsewhere
+
+    chosen = {"VERCEL": "1", "HF_HOME": "/srv/models"}
+    use_scratch_space(chosen)
+    assert chosen["HF_HOME"] == "/srv/models"
