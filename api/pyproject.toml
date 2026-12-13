@@ -36,7 +36,7 @@ dev = [
 ]
 # fastembed imports mmh3 at package load. The 5.3.2 Windows wheel is blocked by Smart App
 # Control on the development laptop (no reputation yet); 5.2.x loads. Linux is unaffected.
-constraint-dependencies = ["mmh3<5.3"]
+constraint-dependencies = ["mmh3<5.4"]
 
 # Vercel Functions (docs/RUNBOOK.md): the ASGI app to serve, and a build step that applies
 # the migrations on production deploys. Vercel installs the locked dependencies without the
