@@ -2,9 +2,9 @@
 
 Marginalia answers questions about the GitLab Handbook and cites every sentence in the margin, the way notes sit beside the text in a printed book. When the handbook does not answer a question, it says so, lists the nearest pages and offers to pass the question to a person.
 
-![An answer to "What is the first thing an onboarding buddy should do?": each sentence ends in a citation number, and a thin line joins the hovered sentence to its note in the margin](docs/media/answer.png)
+![An answer to "How do team members in the US request a leave of absence?": each sentence ends in its citation numbers, and a thin line joins the hovered sentence to its notes in the margin](docs/media/answer.png)
 
-The screenshots come from a local run with the keyless quoting model, which answers by copying sentences from the passages it is given. With a Groq key, the model writes the sentences and the same checks apply.
+The screenshots are from the live site, with Groq's gpt-oss-120b writing the answers.
 
 ## Live demo
 
@@ -109,7 +109,6 @@ All twenty, with context, are in [docs/DECISIONS.md](docs/DECISIONS.md).
 - The API stops after a quiet spell, and the next request waits while it starts. Uploads are capped at 4 MB, not the 10 MB first planned, because Vercel refuses larger request bodies ([decision 20](docs/DECISIONS.md#20-the-api-on-vercel-functions-instead-of-a-hugging-face-space)).
 - The free tiers bound use: 8 questions a minute and 80 a day per visitor, and a daily cap on model calls. Without Upstash these are counted per server instance, so they are approximate.
 - The corpus is nine sections of the handbook (840 pages) at one commit, not the whole handbook, and not kept in sync.
-- The social preview image shows an answer written by the quoting model, since no model key was available when it was taken.
 
 ## Licence and credits
 

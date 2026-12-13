@@ -1,1 +1,1 @@
-Marginalia answering "What is the first thing an onboarding buddy should do?" from the GitLab Handbook: each sentence ends in a citation number, and a thin line joins the hovered sentence to its note in the margin, GitLab Onboarding Buddies, Buddy Responsibilities.
+Marginalia answering "How do team members in the US request a leave of absence?" from the GitLab Handbook: each sentence ends in its citation numbers, and a thin line joins the hovered sentence to its notes in the margin, United States Leave of Absence Policies and General & Entity Specific Benefits.
