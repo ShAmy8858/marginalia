@@ -5,7 +5,7 @@
 
 ARG PYTHON_IMAGE=python:3.12.16-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 
-FROM ghcr.io/astral-sh/uv:0.13.15 AS uv
+FROM ghcr.io/astral-sh/uv:0.14.0 AS uv
 
 # --- build: locked dependencies, then the embedding model baked into the image ---------------
 FROM ${PYTHON_IMAGE} AS build
